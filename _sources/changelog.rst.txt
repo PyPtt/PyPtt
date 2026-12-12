@@ -3,7 +3,7 @@
 | 這裡寫著 PyPtt 的故事。
 
 | 2026.12.12 ``api_server`` 必須設定 ``PYPTT_API_TOKEN`` 才能啟動，``/api`` 要帶 ``Authorization: Bearer <token>``，見 :doc:`Docker Image <docker>`。
-| 2026.12.12 ``api_server`` 呼叫失敗時，log 和錯誤回應都不再帶 ``args``，避免 ``ptt_pw`` 這類密碼以明文留在 log 裡。
+| 2026.12.12 ``api_server`` 呼叫失敗時，log 和錯誤回應都不再帶 ``args``，log 也只記例外型別與 stack、不記例外訊息，避免 ``ptt_pw`` 這類密碼以明文留在 log 裡。
 | 2026.12.12 ``Service.call`` 只接受 ``PyPtt.API`` 的公開方法，``__init__`` 這類 dunder 或私有成員一律丟出 ``ParameterError``。
 | 2026.12.12 文字參數含控制字元時丟出 ``ParameterError``：看板名稱、使用者 ID、搜尋條件、標題、推文（換行除外）。文章、信件、紅包袋、名片檔內文允許換行、Tab、``ctrl_c`` 與方向鍵，見 :doc:`examples`。
 | 2026.12.12 修正 VT100 解析器把其他使用者文字裡的 ``=ESC=`` 當成控制序列，以及游標座標沒有限制在畫面範圍內的問題。
