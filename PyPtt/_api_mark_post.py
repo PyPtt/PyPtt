@@ -33,6 +33,7 @@ def mark_post(api, mark_type: int, board: str, post_aid: str, post_index: int, s
 
     if search_condition is not None:
         check_value.check_type(search_condition, str, 'SearchCondition')
+        _api_util.check_no_control_chars(search_condition, 'SearchCondition')
 
     if len(board) == 0:
         raise exceptions.ParameterError(f'board error parameter: {board}')

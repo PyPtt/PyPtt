@@ -504,3 +504,27 @@ def test_osc8_hyperlink_split_across_chunks():
         s.feed(OSC8_POST[cut:])
         assert not s._bailed, cut
         assert s.screen == expected, cut
+
+
+# 文章、推文、暱稱都是其他使用者可控的純文字；它們只能被畫成文字，不能變成游標控制
+class TestUntrustedTextAndCursorBounds:
+    @pytest.mark.parametrize('text', [b'A=ESC=[2;5HB', b'A=ESC=[2JB', b'A=ESC=[KB'])
+    def test_literal_escape_marker_text_is_plain_text(self, text):
+        assert parse(text)[0] == text.decode()
+
+    def test_literal_escape_marker_does_not_freeze_incremental_screen(self):
+        from PyPtt.screens import IncrementalScreen
+        s = IncrementalScreen('utf-8')
+        s.feed(b'=ESC=[6n')
+        s.feed(b'\x1b[2;1Hnext')
+        lines = s.screen.split('\n')
+        assert lines[0] == '=ESC=[6n' and lines[1] == 'next'
+
+    def test_cursor_column_is_clamped_to_screen_width(self):
+        assert parse(b'\x1b[1;200HX')[0] == ' ' * 79 + 'X'
+
+    def test_cursor_row_zero_is_first_row(self):
+        assert parse(b'\x1b[0;1HX')[0] == 'X'
+
+    def test_oversized_cursor_parameters_are_ignored(self):
+        assert parse(b'\x1b[1;' + b'9' * 5000 + b'HX')[0] == 'X'

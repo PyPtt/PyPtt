@@ -24,6 +24,7 @@ def reply_post(api, reply_to: data_type.ReplyTo, board: str, content: str, sign_
 
     check_value.check_type(board, str, 'board')
     check_value.check_type(content, str, 'content')
+    _api_util.check_editor_content(content, 'content')
     # 沒擋型別的話，backup='False' 這種字串是 truthy，會靜靜地存底稿。
     check_value.check_type(backup, bool, 'backup')
     if post_aid is not None:

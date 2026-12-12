@@ -27,6 +27,7 @@ def get_user(api, ptt_id: str) -> Dict:
         raise exceptions.UnregisteredUser(lib_util.get_current_func_name())
 
     check_value.check_type(ptt_id, str, 'UserID')
+    _api_util.check_no_control_chars(ptt_id, 'UserID')
     if len(ptt_id) < 2:
         raise exceptions.ParameterError(f'wrong parameter user_id: {ptt_id}')
 

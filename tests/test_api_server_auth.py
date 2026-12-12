@@ -1,0 +1,72 @@
+"""No-network tests for the HTTP API server's bearer-token check.
+
+The server shares one logged-in PTT session between every HTTP client, so
+/api must only answer callers holding PYPTT_API_TOKEN.
+"""
+import importlib
+import sys
+
+import pytest
+
+pytest.importorskip('fastapi')
+pytest.importorskip('httpx')
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+TOKEN = 's3cret-token'
+AID_URL = 'https://www.ptt.cc/bbs/Python/M.1565335521.A.880.html'
+
+
+def _import_api_server():
+    sys.modules.pop('PyPtt.api_server', None)
+    return importlib.import_module('PyPtt.api_server')
+
+
+@pytest.fixture
+def server(monkeypatch):
+    monkeypatch.setenv('PYPTT_API_TOKEN', TOKEN)
+    module = _import_api_server()
+    yield module
+    module.pyptt_service.close()
+
+
+@pytest.fixture
+def client(server):
+    return TestClient(server.app)
+
+
+def _call_aid(client, headers=None):
+    return client.post('/api', json={'api': 'get_aid_from_url', 'args': {'url': AID_URL}}, headers=headers)
+
+
+def test_refuses_to_start_without_token(monkeypatch):
+    monkeypatch.delenv('PYPTT_API_TOKEN', raising=False)
+    with pytest.raises(RuntimeError):
+        _import_api_server()
+
+
+@pytest.mark.parametrize('headers', [
+    None,
+    {'Authorization': 'Bearer wrong-token'},
+    {'Authorization': f'Basic {TOKEN}'},
+    {'Authorization': b'Bearer \xff'},
+])
+def test_api_rejects_missing_or_wrong_token(client, server, monkeypatch, headers):
+    calls = []
+    monkeypatch.setattr(server.pyptt_service, 'call', lambda *args: calls.append(args))
+
+    response = _call_aid(client, headers)
+
+    assert response.status_code == 401
+    assert calls == []
+
+
+def test_api_accepts_valid_token(client):
+    response = _call_aid(client, {'Authorization': f'Bearer {TOKEN}'})
+
+    assert response.status_code == 200
+    assert response.json()['result'] == ['Python', '1TJH_XY0']
+
+
+def test_root_stays_public(client):
+    assert client.get('/').status_code == 200
