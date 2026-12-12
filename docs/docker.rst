@@ -18,26 +18,36 @@ Docker Image
 啟動
 -----------------
 
+| 所有連進來的 client 共用同一個已登入的 PTT 帳號，所以啟動時一定要用環境變數 ``PYPTT_API_TOKEN`` 設一組 token，沒設的話 server 不會啟動。
+| ``/api`` 的每個請求都要帶 ``Authorization: Bearer <token>``，token 不對就回 401。
+| port 只開給本機（``127.0.0.1``），要從其他機器連，請放在有 TLS 的 reverse proxy 後面。
+
 .. code-block:: bash
 
-    docker run -d -p 8787:8787 ghcr.io/pyptt/pyptt:latest
+    export PYPTT_API_TOKEN="$(openssl rand -hex 32)"
+    docker run -d -p 127.0.0.1:8787:8787 -e PYPTT_API_TOKEN ghcr.io/pyptt/pyptt:latest
 
 如果你想要也可以直接啟動 api_server.py:
 
 .. code-block:: bash
 
     pip install .[api]
-    uvicorn PyPtt.api_server:app --host 0.0.0.0 --port 8787
+    export PYPTT_API_TOKEN="$(openssl rand -hex 32)"
+    uvicorn PyPtt.api_server:app --host 127.0.0.1 --port 8787
 
 連線
 -----------------
 
 .. code-block:: python
 
+    import os
+
     import PyPtt
     import requests
 
     from tests import config
+
+    headers = {'Authorization': f"Bearer {os.environ['PYPTT_API_TOKEN']}"}
 
     if __name__ == '__main__':
         payload = {
@@ -47,13 +57,13 @@ Docker Image
                 'ptt_pw': config.PTT1_PW
             }
         }
-        r = requests.post("http://localhost:8787/api", json=payload)
+        r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
         print(r.json())
 
         payload = {
             "api": "get_time",
         }
-        r = requests.post("http://localhost:8787/api", json=payload)
+        r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
         print(r.json())
 
         payload = {
@@ -63,7 +73,7 @@ Docker Image
                 'index_type': PyPtt.NewIndex.BOARD
             }
         }
-        r = requests.post("http://localhost:8787/api", json=payload)
+        r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
         print(r.json())
 
         ##############################
@@ -84,7 +94,7 @@ Docker Image
                 'content': content,
             }
         }
-        r = requests.post("http://localhost:8787/api", json=payload)
+        r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
         print(r.json())
 
         ##############################
@@ -92,5 +102,5 @@ Docker Image
         payload = {
             "api": "logout",
         }
-        r = requests.post("http://localhost:8787/api", json=payload)
+        r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
         print(r.json())

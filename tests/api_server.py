@@ -1,7 +1,11 @@
+import os
+
 import PyPtt
 import requests
 
 from tests import config
+
+headers = {'Authorization': f"Bearer {os.environ['PYPTT_API_TOKEN']}"}
 
 if __name__ == '__main__':
     payload = {
@@ -11,13 +15,13 @@ if __name__ == '__main__':
             'ptt_pw': config.PTT1_PW
         }
     }
-    r = requests.post("http://localhost:8787/api", json=payload)
+    r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
     print(r.json())
 
     payload = {
         "api": "get_time",
     }
-    r = requests.post("http://localhost:8787/api", json=payload)
+    r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
     print(r.json())
 
     payload = {
@@ -27,7 +31,7 @@ if __name__ == '__main__':
             'index_type': PyPtt.NewIndex.BOARD
         }
     }
-    r = requests.post("http://localhost:8787/api", json=payload)
+    r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
     print(r.json())
 
     ##############################
@@ -48,7 +52,7 @@ if __name__ == '__main__':
             'content': content,
         }
     }
-    r = requests.post("http://localhost:8787/api", json=payload)
+    r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
     print(r.json())
 
     ##############################
@@ -56,5 +60,5 @@ if __name__ == '__main__':
     payload = {
         "api": "logout",
     }
-    r = requests.post("http://localhost:8787/api", json=payload)
+    r = requests.post("http://localhost:8787/api", json=payload, headers=headers)
     print(r.json())

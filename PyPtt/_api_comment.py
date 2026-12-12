@@ -133,6 +133,8 @@ def comment(api, board: str, push_type: data_type.CommentType, push_content: str
         raise TypeError('CommentType must be data_type.CommentType')
 
     check_value.check_type(push_content, str, 'push_content')
+    # 換行是推文分段用的 (下面會切成多則推文)，不會直接送進終端機
+    _api_util.check_no_control_chars(push_content, 'push_content', allowed='\n')
     if post_aid is not None:
         check_value.check_type(post_aid, str, 'aid')
     check_value.check_type(post_index, int, 'index')

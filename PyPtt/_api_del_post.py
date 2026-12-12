@@ -73,18 +73,8 @@ _REASON_PREFIX_FIXED_BYTES = 13  # Big5 bytes of "(已被刪除) <>", the litera
 _REASON_MAX_POSSIBLE_BYTES = _REASON_TITLE_BUFFER_BYTES - _REASON_PREFIX_FIXED_BYTES - 1 - 1 - 1
 
 
-def _check_no_control_chars(name: str, value: str) -> None:
-    """Terminal command injection guard: none of PyPtt's del_post text
-    parameters may contain control characters (they get typed directly
-    into the remote terminal via connect_core.send())."""
-    for c in value:
-        if ord(c) < 0x20 or ord(c) == 0x7f:
-            raise exceptions.ParameterError(
-                f'{name} must not contain control characters (found {c!r})')
-
-
 def _check_bad_post_reason(bad_post_reason: str) -> None:
-    _check_no_control_chars('bad_post_reason', bad_post_reason)
+    _api_util.check_no_control_chars(bad_post_reason, 'bad_post_reason')
     try:
         encoded = bad_post_reason.encode('big5uao')
     except UnicodeEncodeError as e:
@@ -104,7 +94,7 @@ def _check_reason(reason: str) -> None:
     post_info is available. Keeping this one id-independent lets del_post()
     reject an obviously-broken reason (control chars, non-Big5, absurdly
     long) the same way regardless of whether the target post still exists."""
-    _check_no_control_chars('reason', reason)
+    _api_util.check_no_control_chars(reason, 'reason')
     try:
         encoded = reason.encode('big5uao')
     except UnicodeEncodeError as e:

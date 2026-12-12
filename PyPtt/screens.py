@@ -370,23 +370,24 @@ def show(config, screen_queue, function_name=None):
     print('-' * 50)
 
 
-xy_pattern_h = re.compile(r'^=ESC=\[[\d]+;[\d]+H')
-xy_pattern_s = re.compile(r'^=ESC=\[[\d]+;[\d]+s')
+SCREEN_WIDTH = 80
+# 座標位數設上限：超長的數字字串連 int() 都會丟 ValueError；超過上限的 CSI 交給 _color_sgr 當未知序列剝掉
+_cursor_position = re.compile(r'\x1B\[(\d{1,4});(\d{1,4})[Hs]')
 # 依 ECMA-48 剝掉引擎不處理的 CSI (顏色、ESC[?2026h、ESC[6n…, PttCurrent M.1789835163.A.633),
 # 以及被下一個 ESC 打斷的孤立 ESC (主選單動畫尾端的 '\x1b\x1b[?2026h'); 留著會讓引擎凍住畫面
 # OSC (ESC ] ... BEL 或 ESC \\) 也一併剝掉, 例如內文網址的 OSC 8 超連結 '\x1b]8;;URL\x1b\\'
-_color_sgr = re.compile(r'\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)|\x1B(?=\x1B)|\x1B\[(?!(?:\d+;\d+)?[Hs]|K|2J)[0-?]*[ -/]*[@-~]')
+_color_sgr = re.compile(
+    r'\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)|\x1B(?=\x1B)|\x1B\[(?!(?:\d{1,4};\d{1,4})?[Hs]|K|2J)[0-?]*[ -/]*[@-~]')
 
 
 def _preprocess(data: str) -> str:
-    """Normalise a decoded chunk: strip color, mark escapes, drop CR, and
-    collapse PTT's ' \\x08' wide-char reservation pairs.
+    """Normalise a decoded chunk: strip color, drop CR, and collapse PTT's
+    ' \\x08' wide-char reservation pairs.
 
     Only the SGR (color) strip genuinely needs a regex; the remaining
     substitutions are literal, and str.replace is several times faster than
     re.sub — this runs on the whole buffer on every parse."""
     data = _color_sgr.sub('', data)
-    data = data.replace('\x1B', '=ESC=')
     data = data.replace('\r', '')
     while ' \x08' in data:
         data = data.replace(' \x08', '')
@@ -398,7 +399,8 @@ class _VT100Engine:
 
     Both the batch ``VT100Parser`` and the streaming ``IncrementalScreen``
     drive the same left-to-right state machine over a preprocessed string
-    (escapes marked as ``=ESC=``). The screen is tracked in terminal cells
+    (escapes kept as raw ESC; a printable marker would let other users' text
+    forge escapes). The screen is tracked in terminal cells
     (see the module-level cell-width helpers), not bytes.
 
     ``ESC [ 2J`` (clear screen) is handled as an in-loop reset: processing
@@ -422,8 +424,8 @@ class _VT100Engine:
         self._cursor_y = 0
 
     def _move(self, x, y):
-        self._cursor_x = x
-        self._cursor_y = min(y, len(self._lines) - 1)
+        self._cursor_x = min(max(x, 0), SCREEN_WIDTH - 1)
+        self._cursor_y = min(max(y, 0), len(self._lines) - 1)
 
     def _newline(self):
         self._cursor_x = 0
@@ -440,49 +442,39 @@ class _VT100Engine:
         """Consume `data` left-to-right, mutating screen state.
 
         Returns the unconsumed tail: '' when everything was consumed, or the
-        remainder starting at a front ``=ESC=`` the machine does not
+        remainder starting at a front ESC the machine does not
         recognise. The batch parser ignores that tail (matching the classic
         "bail on unknown escape" behaviour); the incremental parser carries
         it until more bytes arrive or freezes on it."""
         while data:
             while True:
-                if not data.startswith('=ESC='):
+                if not data.startswith('\x1B'):
                     break
-                if data.startswith('=ESC=[H'):
-                    data = data[len('=ESC=[H'):]
+                if data.startswith('\x1B[H'):
+                    data = data[len('\x1B[H'):]
                     self._h()
                     continue
-                elif data.startswith('=ESC=[K'):
-                    data = data[len('=ESC=[K'):]
+                elif data.startswith('\x1B[K'):
+                    data = data[len('\x1B[K'):]
                     self._k()
                     continue
-                elif data.startswith('=ESC=[s'):
-                    data = data[len('=ESC=[s'):]
+                elif data.startswith('\x1B[s'):
+                    data = data[len('\x1B[s'):]
                     continue
-                elif data.startswith('=ESC=[2J'):
-                    data = data[len('=ESC=[2J'):]
+                elif data.startswith('\x1B[2J'):
+                    data = data[len('\x1B[2J'):]
                     self._reset_screen()
                     continue
                 break
 
-            xy_result = None
-            xy_result_h = xy_pattern_h.search(data)
-            if not xy_result_h:
-                xy_result_s = xy_pattern_s.search(data)
-                if xy_result_s:
-                    xy_result = xy_result_s
-            else:
-                xy_result = xy_result_h
-
+            xy_result = _cursor_position.match(data)
             if xy_result:
-                xy_part = xy_result.group(0)
-
-                new_y = int(xy_part[6:xy_part.find(';')]) - 1
+                new_y = int(xy_result.group(1)) - 1
                 # VT100 columns are 1-based; convert to 0-based cursor_x.
-                new_x = int(xy_part[xy_part.find(';') + 1: -1]) - 1
+                new_x = int(xy_result.group(2)) - 1
                 self._move(new_x, new_y)
 
-                data = data[len(xy_part):]
+                data = data[xy_result.end():]
 
             else:
                 if data.startswith('\n'):
@@ -504,7 +496,7 @@ class _VT100Engine:
                 next_newline = data.find('\n')
                 next_newline = 1920 if next_newline < 0 else next_newline
 
-                next_esc = data.find('=ESC=')
+                next_esc = data.find('\x1B')
                 next_esc = 1920 if next_esc < 0 else next_esc
                 if next_esc == 0:
                     # A front escape the machine does not consume. Hand the

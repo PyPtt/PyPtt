@@ -47,6 +47,7 @@ def get_post(api, board: str, aid: Optional[str] = None, index: Optional[int] = 
     for search_type, search_condition in search_list:
         check_value.check_type(search_type, data_type.SearchType, 'search_type')
         check_value.check_type(search_condition, str, 'search_condition')
+        _api_util.check_no_control_chars(search_condition, 'search_condition')
 
     if len(board) == 0:
         raise exceptions.ParameterError(f'board error parameter: {board}')

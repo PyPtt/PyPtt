@@ -11,6 +11,8 @@ from . import log
 
 
 def fast_post_step0(api, board: str, title: str, content: str, post_type: int) -> None:
+    _api_util.check_no_control_chars(title, 'title')
+    _api_util.check_editor_content(content, 'content')
     _api_util.goto_board(api, board)
 
     cmd_list = []
@@ -61,6 +63,8 @@ def fast_post(
         content: str,
         post_type: int,
         sign_file) -> None:
+    _api_util.check_no_control_chars(title, 'title')
+    _api_util.check_editor_content(content, 'content')
     _api_util.goto_board(api, board)
 
     cmd_list = []
@@ -124,10 +128,7 @@ def _anonymous_response(anonymous: bool, display_id: [str | None]) -> str:
         # would make PyPtt's TargetUnit answer it the same way forever.
         if display_id.startswith('-'):
             raise exceptions.ParameterError("display_id must not start with '-'")
-        for c in display_id:
-            if ord(c) < 0x20 or ord(c) == 0x7f:
-                raise exceptions.ParameterError(
-                    f'display_id must not contain control characters (found {c!r})')
+        _api_util.check_no_control_chars(display_id, 'display_id')
         return display_id
 
     return '' if anonymous else 'r'
@@ -148,6 +149,8 @@ def post(api, board: str, title: str, content: str, title_index: int, sign_file:
     check_value.check_type(title, str, 'title')
     check_value.check_type(content, str, 'content')
     check_value.check_type(anonymous, bool, 'anonymous')
+    _api_util.check_no_control_chars(title, 'title')
+    _api_util.check_editor_content(content, 'content')
 
     # mbbsd/bbs.c:1360-1365 caps the title field at DISP_TTLEN=46 cells on an
     # 80-col screen; mbbsd/vtuikit.c:1409-1415's vkey_purge() clears the whole

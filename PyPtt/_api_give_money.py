@@ -18,15 +18,18 @@ def give_money(api, ptt_id: str, money: int, red_bag_title: str, red_bag_content
         raise exceptions.UnregisteredUser(lib_util.get_current_func_name())
 
     check_value.check_type(ptt_id, str, 'ptt_id')
+    _api_util.check_no_control_chars(ptt_id, 'ptt_id')
     check_value.check_type(money, int, 'money')
 
     if red_bag_title is not None:
         check_value.check_type(red_bag_title, str, 'red_bag_title')
+        _api_util.check_no_control_chars(red_bag_title, 'red_bag_title')
     else:
         red_bag_title = ''
 
     if red_bag_content is not None:
         check_value.check_type(red_bag_content, str, 'red_bag_content')
+        _api_util.check_editor_content(red_bag_content, 'red_bag_content')
     else:
         red_bag_content = ''
 

@@ -73,6 +73,7 @@ def get_newest_index(api, index_type: data_type.NewIndex, board: Optional[str] =
     for search_type, search_condition in search_list:
         check_value.check_type(search_type, data_type.SearchType, 'search_type')
         check_value.check_type(search_condition, str, 'search_condition')
+        _api_util.check_no_control_chars(search_condition, 'search_condition')
 
     check_value.check_type(index_type, data_type.NewIndex, 'index_type')
 
