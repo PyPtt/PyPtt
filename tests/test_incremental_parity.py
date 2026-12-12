@@ -59,6 +59,9 @@ CRAFTED = [
     b'line1\r\nline2',                                  # CRLF
     b'helloworld\x1b[1;2HXY',                           # replace mode
     b'\x1b[100;1HX',                                    # row clamp
+    b'\x1b[1;200HX',                                    # column clamp
+    b'\x1b[1;' + b'9' * 5000 + b'HX',                   # oversized cursor parameters
+    b'A=ESC=[2;5HB=ESC=[6nC',                           # literal marker text from users
     b'\xe2\x94\x80' * 40,                               # long box-drawing run
     '中文範例'.encode('utf-8'),                          # wide chars
 ]

@@ -39,8 +39,12 @@ def _call_aid(client, headers=None):
     return client.post('/api', json={'api': 'get_aid_from_url', 'args': {'url': AID_URL}}, headers=headers)
 
 
-def test_refuses_to_start_without_token(monkeypatch):
-    monkeypatch.delenv('PYPTT_API_TOKEN', raising=False)
+@pytest.mark.parametrize('token', [None, ''])
+def test_refuses_to_start_without_token(monkeypatch, token):
+    if token is None:
+        monkeypatch.delenv('PYPTT_API_TOKEN', raising=False)
+    else:
+        monkeypatch.setenv('PYPTT_API_TOKEN', token)
     with pytest.raises(RuntimeError):
         _import_api_server()
 

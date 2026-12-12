@@ -526,5 +526,8 @@ class TestUntrustedTextAndCursorBounds:
     def test_cursor_row_zero_is_first_row(self):
         assert parse(b'\x1b[0;1HX')[0] == 'X'
 
+    def test_cursor_column_zero_is_first_column(self):
+        assert parse(b'AB\x1b[1;0HX')[0] == 'XB'
+
     def test_oversized_cursor_parameters_are_ignored(self):
         assert parse(b'\x1b[1;' + b'9' * 5000 + b'HX')[0] == 'X'

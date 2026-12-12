@@ -54,6 +54,7 @@ def api(monkeypatch):
         _goto_board_list=set(),
         _exist_board_list=set(),
         _exist_user_list=set(),
+        _newest_index_data={},
     )
 
 
@@ -65,6 +66,17 @@ def _assert_rejected(api, func, *args, **kwargs):
     with pytest.raises(PyPtt.exceptions.ParameterError):
         func(api, *args, **kwargs)
     assert api.connect_core.keys == []
+
+
+def _assert_accepted(api, func, *args, **kwargs):
+    """驗證放行的輸入會開始送按鍵。假終端機沒有真的畫面，之後的流程失敗是預期的。"""
+    try:
+        func(api, *args, **kwargs)
+    except PyPtt.exceptions.ParameterError:
+        raise
+    except Exception:
+        pass
+    assert api.connect_core.keys
 
 
 class TestIdentifiers:
@@ -104,6 +116,15 @@ class TestIdentifiers:
         _assert_rejected(api, _api_mark_post.mark_post, data_type.MarkType.S, 'Test', None, 1,
                          data_type.SearchType.KEYWORD, ENTER_INJECTION)
 
+    def test_search_list_condition_rejected(self, api):
+        _assert_rejected(api, _api_get_post.get_post, 'Test', index=1,
+                         search_list=[(data_type.SearchType.AUTHOR, 'CodingMan'),
+                                      (data_type.SearchType.KEYWORD, ENTER_INJECTION)])
+
+    def test_plain_search_condition_accepted(self, api):
+        _assert_accepted(api, _api_get_newest_index.get_newest_index, data_type.NewIndex.BOARD, board='Test',
+                         search_type=data_type.SearchType.KEYWORD, search_condition='[問題] 測試')
+
 
 class TestOneLineText:
     def test_post_title_rejected(self, api):
@@ -120,9 +141,26 @@ class TestOneLineText:
         _assert_rejected(api, _api_comment.comment, 'Test', data_type.CommentType.PUSH, push_content,
                          '1TJH_XY0', 0)
 
+    def test_comment_newline_accepted(self, api):
+        _assert_accepted(api, _api_comment.comment, 'Test', data_type.CommentType.PUSH, '第一行\n第二行',
+                         '1TJH_XY0', 0)
+
+    def test_display_id_rejected(self, api):
+        _assert_rejected(api, _api_post.post, 'Test', 'title', 'content', 1, 0, anonymous=True,
+                         display_id=ENTER_INJECTION)
+
     def test_del_post_reason_still_rejected(self, api):
         with pytest.raises(PyPtt.exceptions.ParameterError):
             _api_del_post._check_reason(ENTER_INJECTION)
+
+
+@pytest.mark.parametrize('title, content', [(ENTER_INJECTION, 'content'), ('title', EDITOR_ESCAPE)])
+class TestFastPost:
+    def test_fast_post_step0_rejected(self, api, title, content):
+        _assert_rejected(api, _api_post.fast_post_step0, 'Test', title, content, 1)
+
+    def test_fast_post_rejected(self, api, title, content):
+        _assert_rejected(api, _api_post.fast_post, 'Test', title, content, 1, 0)
 
 
 class TestEditorContent:
@@ -141,6 +179,11 @@ class TestEditorContent:
 
     def test_signature_content_rejected(self, api):
         _assert_rejected(api, _api_set_signature_file.set_signature_file, EDITOR_ESCAPE)
+
+    def test_post_with_color_keys_accepted(self, api):
+        c, left, right = command.ctrl_c, command.left, command.right
+        content = c + left + '1;33;44' + right + ' 亮黃字藍底 ' + c + '\n第二行'
+        _assert_accepted(api, _api_post.post, 'Test', '[問題] 測試標題', content, 1, 0)
 
     def test_documented_color_keys_allowed(self):
         c, left, right = command.ctrl_c, command.left, command.right
