@@ -79,5 +79,17 @@ def test_failed_call_keeps_args_out_of_log_and_response(client, caplog):
     assert password not in caplog.text
 
 
+def test_failed_call_keeps_exception_message_out_of_log(client, caplog):
+    password = 98765432123
+    # 型別檢查失敗時，例外訊息會帶出參數值 (check_type 的 but got <值>)
+    response = client.post('/api', json={'api': 'get_aid_from_url', 'args': {'url': password}},
+                           headers={'Authorization': f'Bearer {TOKEN}'})
+
+    assert 'error' in response.json()
+    assert str(password) not in response.text
+    assert str(password) not in caplog.text
+    assert 'get_aid_from_url' in caplog.text
+
+
 def test_root_stays_public(client):
     assert client.get('/').status_code == 200

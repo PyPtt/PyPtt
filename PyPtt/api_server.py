@@ -1,5 +1,6 @@
 import os
 import secrets
+import traceback
 from typing import Optional, Dict, Any
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -48,9 +49,11 @@ def api_func(request: ApiRequest):
         args = request.args
         result = pyptt_service.call(api, args)
 
-    # args 可能含 ptt_pw / new_password，log 與回應都不放
-    except Exception:
-        logging.exception(f"Error in API call {request.api}")
+    # args 可能含 ptt_pw / new_password，log 與回應都不放；
+    # 例外訊息也可能帶出參數值 (check_type 的 but got <值>)，所以只記例外型別與 stack
+    except Exception as e:
+        stack = ''.join(traceback.format_tb(e.__traceback__))
+        logging.error(f"Error in API call {request.api}: {type(e).__name__}\n{stack}")
         return {"api": request.api, "error": "An internal error has occurred."}
 
     if result is None:
