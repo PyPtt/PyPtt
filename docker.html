@@ -293,21 +293,32 @@
 </section>
 <section id="id2">
 <h2>啟動<a class="headerlink" href="#id2" title="連結到這個標頭">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8787</span>:8787<span class="w"> </span>ghcr.io/pyptt/pyptt:latest
+<div class="line-block">
+<div class="line">所有連進來的 client 共用同一個已登入的 PTT 帳號，所以啟動時一定要用環境變數 <code class="docutils literal notranslate"><span class="pre">PYPTT_API_TOKEN</span></code> 設一組 token，沒設的話 server 不會啟動。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">/api</span></code> 的每個請求都要帶 <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>，token 不對就回 401。</div>
+<div class="line">port 只開給本機（<code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>），要從其他機器連，請放在有 TLS 的 reverse proxy 後面。</div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PYPTT_API_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
+docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:8787:8787<span class="w"> </span>-e<span class="w"> </span>PYPTT_API_TOKEN<span class="w"> </span>ghcr.io/pyptt/pyptt:latest
 </pre></div>
 </div>
 <p>如果你想要也可以直接啟動 api_server.py:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>.<span class="o">[</span>api<span class="o">]</span>
-uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8787</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYPTT_API_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span>
+uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8787</span>
 </pre></div>
 </div>
 </section>
 <section id="id3">
 <h2>連線<a class="headerlink" href="#id3" title="連結到這個標頭">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">PyPtt</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">PyPtt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">tests</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+
+<span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'Authorization'</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PYPTT_API_TOKEN'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
@@ -317,13 +328,13 @@ uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--hos
             <span class="s1">'ptt_pw'</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">PTT1_PW</span>
         <span class="p">}</span>
     <span class="p">}</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
 
     <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"api"</span><span class="p">:</span> <span class="s2">"get_time"</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
 
     <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
@@ -333,7 +344,7 @@ uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--hos
             <span class="s1">'index_type'</span><span class="p">:</span> <span class="n">PyPtt</span><span class="o">.</span><span class="n">NewIndex</span><span class="o">.</span><span class="n">BOARD</span>
         <span class="p">}</span>
     <span class="p">}</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
 
     <span class="c1">##############################</span>
@@ -354,7 +365,7 @@ uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--hos
             <span class="s1">'content'</span><span class="p">:</span> <span class="n">content</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="p">}</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
 
     <span class="c1">##############################</span>
@@ -362,7 +373,7 @@ uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--hos
     <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"api"</span><span class="p">:</span> <span class="s2">"logout"</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"http://localhost:8787/api"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
 </pre></div>
 </div>
@@ -439,7 +450,7 @@ uvicorn<span class="w"> </span>PyPtt.api_server:app<span class="w"> </span>--hos
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=d1db0284"></script>
+</div><script src="_static/documentation_options.js?v=c31d3e9e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

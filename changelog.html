@@ -281,6 +281,10 @@
 <div class="line">這裡寫著 PyPtt 的故事。</div>
 </div>
 <div class="line-block">
+<div class="line">2026.12.12 <code class="docutils literal notranslate"><span class="pre">api_server</span></code> 必須設定 <code class="docutils literal notranslate"><span class="pre">PYPTT_API_TOKEN</span></code> 才能啟動，<code class="docutils literal notranslate"><span class="pre">/api</span></code> 要帶 <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>，見 <a class="reference internal" href="docker.html"><span class="doc">Docker Image</span></a>。</div>
+<div class="line">2026.12.12 <code class="docutils literal notranslate"><span class="pre">Service.call</span></code> 只接受 <code class="docutils literal notranslate"><span class="pre">PyPtt.API</span></code> 的公開方法，<code class="docutils literal notranslate"><span class="pre">__init__</span></code> 這類 dunder 或私有成員一律丟出 <code class="docutils literal notranslate"><span class="pre">ParameterError</span></code>。</div>
+<div class="line">2026.12.12 文字參數含控制字元時丟出 <code class="docutils literal notranslate"><span class="pre">ParameterError</span></code>：看板名稱、使用者 ID、搜尋條件、標題、推文（換行除外）。文章、信件、紅包袋、名片檔內文允許換行、Tab、<code class="docutils literal notranslate"><span class="pre">ctrl_c</span></code> 與方向鍵，見 <a class="reference internal" href="examples.html"><span class="doc">使用範例</span></a>。</div>
+<div class="line">2026.12.12 修正 VT100 解析器把其他使用者文字裡的 <code class="docutils literal notranslate"><span class="pre">=ESC=</span></code> 當成控制序列，以及游標座標沒有限制在畫面範圍內的問題。</div>
 <div class="line">2026.10.13 新增 <code class="docutils literal notranslate"><span class="pre">submit_otp</span></code> API，支援兩階段驗證(2FA)登入：<code class="docutils literal notranslate"><span class="pre">login</span></code> 遇到 2FA 時丟出 <code class="docutils literal notranslate"><span class="pre">TwoFactorAuthRequired</span></code> 並保留連線，app 取得驗證碼後呼叫 <code class="docutils literal notranslate"><span class="pre">submit_otp</span></code> 繼續登入。</div>
 <div class="line">2026.08.08 新增兩階段驗證(2FA)畫面偵測，登入時遇到 2FA 會拋出 <code class="docutils literal notranslate"><span class="pre">TwoFactorAuthRequired``（繼承自</span> <span class="pre">``LoginError</span></code>）。</div>
 <div class="line">2026.07.26 移除樂透 API（<code class="docutils literal notranslate"><span class="pre">get_lottery</span></code> / <code class="docutils literal notranslate"><span class="pre">bet_lottery</span></code>）與相關的 <code class="docutils literal notranslate"><span class="pre">LotteryField</span></code> / <code class="docutils literal notranslate"><span class="pre">LotteryOptionField</span></code> / <code class="docutils literal notranslate"><span class="pre">LotteryBetField</span></code> / <code class="docutils literal notranslate"><span class="pre">NoSuchLottery</span></code>。這是 breaking change：樂透畫面同時違反 <code class="docutils literal notranslate"><span class="pre">TargetUnit</span></code> 螢幕比對的三個前提（畫面字串唯一標識狀態、送出後必有回應、按鍵不會被中間層吃掉），維護成本高於價值。</div>
@@ -377,7 +381,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=d1db0284"></script>
+</div><script src="_static/documentation_options.js?v=c31d3e9e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
