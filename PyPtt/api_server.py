@@ -48,9 +48,10 @@ def api_func(request: ApiRequest):
         args = request.args
         result = pyptt_service.call(api, args)
 
-    except Exception as e:
-        logging.exception(f"Error in API call {request.api} with args {request.args}")
-        return {"api": request.api, "args": request.args, "error": "An internal error has occurred."}
+    # args 可能含 ptt_pw / new_password，log 與回應都不放
+    except Exception:
+        logging.exception(f"Error in API call {request.api}")
+        return {"api": request.api, "error": "An internal error has occurred."}
 
     if result is None:
         result = 'success without return value'

@@ -68,5 +68,16 @@ def test_api_accepts_valid_token(client):
     assert response.json()['result'] == ['Python', '1TJH_XY0']
 
 
+def test_failed_call_keeps_args_out_of_log_and_response(client, caplog):
+    password = 'hunter2-secret'
+    # 多帶一個 ptt_pw 讓呼叫必定失敗 (get_aid_from_url 不收這個參數)，模擬登入失敗時 args 含密碼
+    response = client.post('/api', json={'api': 'get_aid_from_url', 'args': {'url': AID_URL, 'ptt_pw': password}},
+                           headers={'Authorization': f'Bearer {TOKEN}'})
+
+    assert 'error' in response.json()
+    assert password not in response.text
+    assert password not in caplog.text
+
+
 def test_root_stays_public(client):
     assert client.get('/').status_code == 200
