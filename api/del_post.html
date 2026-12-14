@@ -314,6 +314,8 @@ PTT1 2026-11 起的「移除文章」流程會把理由公開記入看板管理�
 <li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.BadPostNotRecorded" title="PyPtt.PyPtt.exceptions.BadPostNotRecorded"><strong>BadPostNotRecorded</strong></a> -- 傳入 bad_post_type 時，文章已成功刪除，但 PTT 端沒有完成惡退
     （劣文）記錄流程（例如文章太舊而跳過惡退選單、或逾時）。代表刪除本身已經成功，
     只是這支惡退沒有記上。</p></li>
+<li><p><strong>UnknownError</strong> -- 刪文流程停在 PyPtt 認不得的畫面（通常是 PTT 改版）。PyPtt 會直接斷線、
+    不再送任何按鍵，文章不會被刪除；之後要重新登入才能繼續使用。</p></li>
 </ul>
 </dd>
 </dl>
@@ -385,7 +387,7 @@ PTT1 2026-11 起的「移除文章」流程會把理由公開記入看板管理�
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=c31d3e9e"></script>
+</div><script src="../_static/documentation_options.js?v=f4577ab0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
