@@ -109,7 +109,10 @@ jobs:
           tests/test_uao_codec.py \
           tests/test_new_screen_fixes.py \
           tests/test_websocket_endpoint.py \
-          tests/test_two_factor_auth.py
+          tests/test_two_factor_auth.py \
+          tests/test_keystroke_injection.py \
+          tests/test_service_dispatch.py \
+          tests/test_api_server_auth.py
 
   # Runs the credentialed integration suite (tests/) against a disposable
   # local pttbbs container instead of the real PTT (cloud runners can't reach

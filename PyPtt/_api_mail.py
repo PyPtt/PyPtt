@@ -32,7 +32,9 @@ def mail(api,
         raise exceptions.UnregisteredUser(lib_util.get_current_func_name())
 
     check_value.check_type(ptt_id, str, 'ptt_id')
+    _api_util.check_no_control_chars(ptt_id, 'ptt_id')
     check_value.check_type(title, str, 'title')
+    _api_util.check_no_control_chars(title, 'title')
     # mbbsd/mail.c:774-775 char tmp_title[STRLEN-20]; include/pttstruct.h:313
     # STRLEN 80 -> len=60 -> vtuikit.c's getdata() only accepts len-1 bytes,
     # and vkey_purge() clears the whole input queue if the overflow byte
@@ -45,6 +47,7 @@ def mail(api,
     if len(encoded_title) > 58:
         raise exceptions.ParameterError('title must not exceed 58 bytes')
     check_value.check_type(content, str, 'content')
+    _api_util.check_editor_content(content, 'content')
     # 沒擋型別的話，backup='False' 這種字串是 truthy，會靜靜地存底稿。
     check_value.check_type(backup, bool, 'backup')
 
@@ -152,18 +155,6 @@ def get_mail(api, index: int, search_type: Optional[data_type.SearchType] = None
     if not isinstance(index, int):
         raise exceptions.ParameterError('index must be int')
 
-    current_index = api.get_newest_index(data_type.NewIndex.MAIL)
-    if index <= 0 or current_index < index:
-        raise exceptions.NoSuchMail()
-    # check_value.check_index('index', index, current_index)
-
-    cmd_list = []
-    # 回到主選單
-    cmd_list.append(command.go_main_menu)
-    # 進入信箱
-    cmd_list.append(command.ctrl_z)
-    cmd_list.append('m')
-
     # search_type/search_condition 併入 search_list（比照 get_post），
     # 否則單獨使用 search_type 搜尋會被忽略。
     if search_list is None:
@@ -178,6 +169,19 @@ def get_mail(api, index: int, search_type: Optional[data_type.SearchType] = None
     for search_type, search_condition in search_list:
         check_value.check_type(search_type, data_type.SearchType, 'search_type')
         check_value.check_type(search_condition, str, 'search_condition')
+        _api_util.check_no_control_chars(search_condition, 'search_condition')
+
+    current_index = api.get_newest_index(data_type.NewIndex.MAIL)
+    if index <= 0 or current_index < index:
+        raise exceptions.NoSuchMail()
+    # check_value.check_index('index', index, current_index)
+
+    cmd_list = []
+    # 回到主選單
+    cmd_list.append(command.go_main_menu)
+    # 進入信箱
+    cmd_list.append(command.ctrl_z)
+    cmd_list.append('m')
 
     # 處理條件整理出指令
     _cmd_list = _api_util.get_search_condition_cmd(data_type.NewIndex.MAIL, search_list)
