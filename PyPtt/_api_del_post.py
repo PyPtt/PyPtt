@@ -416,6 +416,12 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
 
     if not api.confirm:
         log.logger.info(i18n.delete_post, '...', i18n.fail)
+        screen = _api_util.last_screen(api)
+        if not _api_util.is_article_list(api, screen):
+            # 停在認不得的提示 (PTT 又改了流程) 時，下一個 API 的按鍵會被打進這個提示，
+            # 後面的 y 甚至可能確認移除；移除只在確認那一步才生效，斷線是唯一一定安全的退法
+            _api_util.close_session(api, 'del_post: stuck on an unrecognised screen, closing connection')
+            raise exceptions.UnknownError(f'del_post: unrecognised screen, connection closed:\n{screen}')
         raise exceptions.NoPermission(i18n.no_permission)
 
     # api.confirm being True means PTT already accepted the delete
