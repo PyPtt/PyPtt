@@ -671,6 +671,7 @@ class API:
             RequireLogin: 需要登入。
             UnregisteredUser: 未註冊使用者。
             NoSuchUser: 使用者不存在。
+            UnknownError: 沒有等到寄出成功的畫面，信件不一定有寄出。
 
         範例::
 
