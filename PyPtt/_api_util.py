@@ -439,12 +439,25 @@ def get_search_condition_cmd(index_type: data_type.NewIndex, search_list: Option
     return cmd_list
 
 
-def check_no_control_chars(value: str, name: str) -> None:
+def check_no_control_chars(value: str, name: str, allowed: str = '') -> None:
     # 看板設定 / Bakuman 是逐鍵比對的流程：字串裡的 \r 會提早送出輸入列，
     # 後面的字母就落到編輯選單變成熱鍵。比照 _api_post.py 的 display_id 檢查。
     for c in value:
+        if c in allowed:
+            continue
         if ord(c) < 0x20 or ord(c) == 0x7f:
             raise exceptions.ParameterError(f'{name} must not contain control characters (found {c!r})')
+
+
+# docs/examples.rst 的上色範例靠 Ctrl-C 與方向鍵在編輯器裡插入色碼，這幾個鍵只會留在編輯器內；
+# 其他控制鍵 (例如 Ctrl-X 存檔離開) 會讓後面的字串變成編輯器外的指令。
+# 用一次 re.sub 拿掉：逐一 str.replace 可能把拆開的片段拼成新的按鍵序列。
+_EDITOR_KEYS = re.compile('|'.join(
+    re.escape(key) for key in (command.ctrl_c, command.up, command.down, command.left, command.right)))
+
+
+def check_editor_content(value: str, name: str) -> None:
+    check_no_control_chars(_EDITOR_KEYS.sub('', value), name, allowed='\n\r\t')
 
 
 def last_screen(api) -> str:
@@ -686,6 +699,7 @@ def goto_board(api, board: str, refresh: bool = False, end: bool = False,
     refresh=True 保證最後一個畫面是剛重畫的一般列表 (不跟 search_list 一起用)。
 
     上一個 API 已經停在同一個看板時不重新進板 (見 _stay_in_board)。"""
+    check_no_control_chars(board, 'board')
     want = search_key(search_list)
     state = _stay_in_board(api, board, want)
     if state == 'plain' and refresh:

@@ -11,6 +11,12 @@ from . import exceptions
 from . import log
 
 
+def _is_public_api(name: str) -> bool:
+    # dir() 會放行 __init__ 之類的 dunder 與私有成員；__init__ 能把共用 session 改連到任意 host
+    # 查 class 而不是 instance：config 這類 instance 屬性不是 API；get_aid_from_url 被 lru_cache 包過，不是 function
+    return not name.startswith('_') and callable(getattr(PTT.API, name, None))
+
+
 class Service:
 
     def __init__(self, pyptt_init_config: Optional[dict] = None, call_interval: float = 0):
@@ -151,7 +157,7 @@ class Service:
         check_value.check_type(api, str, 'api')
         check_value.check_type(args, dict, 'args')
 
-        if api not in dir(self._api):
+        if not _is_public_api(api):
             raise exceptions.ParameterError(f'api {api} not found')
 
         call = {

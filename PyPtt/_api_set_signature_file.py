@@ -15,6 +15,7 @@ def set_signature_file(api, content: str) -> None:
         raise exceptions.RequireLogin(i18n.require_login)
 
     check_value.check_type(content, str, 'content')
+    _api_util.check_editor_content(content, 'content')
 
     log.logger.info(i18n.set_signature_file)
 
