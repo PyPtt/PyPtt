@@ -98,6 +98,10 @@ class LoopCore:
         self.screen_list = list(screen_list)
         self.queue = [ARTICLE_LIST]
         self.keys = []
+        self.closed = False
+
+    def close(self):
+        self.closed = True
 
     def get_screen_queue(self):
         return self.queue
@@ -138,6 +142,7 @@ def make_api(monkeypatch):
         return SimpleNamespace(
             connect_core=LoopCore(screen_list),
             ptt_id='somebm',
+            cursor='>',
             _is_login=True,
             is_registered_user=True,
             get_post=lambda *args, **kwargs: post_info,
@@ -222,6 +227,63 @@ class TestRemoveFlowReasonTextbox:
         api = make_api([REASON_TEXTBOX, _confirm('違反板規', '文章超過一週 (跳過)'), REMOVED, ARTICLE_LIST])
         _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
         assert _flow_keys(api) == ['違反板規' + ENTER, 'y' + ENTER, ' ']
+
+
+class TestUnrecognisedScreen:
+    def test_unrecognised_prompt_closes_connection_instead_of_leaving_it_open(self, make_api):
+        """A prompt PyPtt doesn't know (PTT changed the flow again) must not be left open:
+        the next API call's keys would be typed into it, and a later 'y' could confirm the removal."""
+        unknown_prompt = f'{_HEADER}\n請輸入移除原因：'
+        api = make_api([unknown_prompt])
+        with pytest.raises(PyPtt.exceptions.UnknownError):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert _flow_keys(api) == []
+        assert api.connect_core.closed
+        assert not api._is_login
+
+    @pytest.mark.parametrize('message', [
+        '文章被標記，無法刪除，請洽板主',
+        '文章被標記或置底或收入文摘，無法刪除，請洽板主',
+        '抱歉，本看板目前禁止自刪文章。',
+    ])
+    def test_refusal_message_is_dismissed_and_keeps_connection(self, make_api, message):
+        refused = ARTICLE_LIST.rsplit('\n', 1)[0] + f'\n ◆ {message}              [按任意鍵繼續]  '
+        # pttbbs 關掉訊息後不會重畫頁尾
+        api = make_api([refused, ARTICLE_LIST.rsplit('\n', 1)[0]])
+        with pytest.raises(PyPtt.exceptions.NoPermission):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert _flow_keys(api) == [' ']
+        assert not api.connect_core.closed
+        assert api._is_login
+
+    def test_unknown_prompt_after_message_closes_connection(self, make_api):
+        message = ARTICLE_LIST.rsplit('\n', 1)[0] + '\n ◆ 新規定說明              [按任意鍵繼續]  '
+        api = make_api([message, f'{_HEADER}\n請選擇處置方式：'])
+        with pytest.raises(PyPtt.exceptions.UnknownError):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert api.connect_core.closed
+
+    def test_unknown_prompt_after_reason_closes_connection(self, make_api):
+        api = make_api([REASON_TEXTBOX, f'{_HEADER}\n請選擇處置方式：'])
+        with pytest.raises(PyPtt.exceptions.UnknownError):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert api.connect_core.closed
+
+    def test_no_response_at_all_closes_connection(self, make_api):
+        """Nothing came back after `d`, so the last screen is still the article list from
+        before it; PTT may be sitting on the removal prompt all the same."""
+        api = make_api([])
+        with pytest.raises(PyPtt.exceptions.UnknownError):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert api.connect_core.closed
+        assert not api._is_login
+
+    def test_back_on_article_list_without_confirm_is_no_permission(self, make_api):
+        api = make_api([ARTICLE_LIST])
+        with pytest.raises(PyPtt.exceptions.NoPermission):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert not api.connect_core.closed
+        assert api._is_login
 
 
 class TestNewFlowReason:
