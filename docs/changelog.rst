@@ -11,7 +11,13 @@
 | 2026.12.12 ``Service.call`` 只接受 ``PyPtt.API`` 的公開方法，``__init__`` 這類 dunder 或私有成員一律丟出 ``ParameterError``。
 | 2026.12.12 文字參數含控制字元時丟出 ``ParameterError``：看板名稱、使用者 ID、搜尋條件、標題、推文（換行除外）。文章、信件、紅包袋、名片檔內文允許換行、Tab、``ctrl_c`` 與方向鍵，見 :doc:`examples`。
 | 2026.12.12 修正 VT100 解析器把其他使用者文字裡的 ``=ESC=`` 當成控制序列，以及游標座標沒有限制在畫面範圍內的問題。
-| 2026.10.13 新增 ``submit_otp`` API，支援兩階段驗證(2FA)登入：``login`` 遇到 2FA 時丟出 ``TwoFactorAuthRequired`` 並保留連線，app 取得驗證碼後呼叫 ``submit_otp`` 繼續登入。
+| 2026.12.09 新增 ``submit_otp`` API，支援兩階段驗證(2FA)登入：``login`` 遇到 2FA 時丟出 ``TwoFactorAuthRequired`` 並保留連線，app 取得驗證碼後呼叫 ``submit_otp`` 繼續登入。
+| 2026.10.09 相容 PTT 新版主選單狀態列（登入判定、``get_time``），修正登入時丟出 ``LoginError``。(#227)
+| 2026.10.09 ``VT100Parser`` 依 ECMA-48 略過未知 CSI 與孤立 ESC，修正登入時丟出 ``LoginError``。(#227)
+| 2026.09.27 ``VT100Parser`` 忽略 DSR 查詢 ``ESC[6n``，修正登入時丟出 ``LoginError``。(#226)
+| 2026.09.21 ``VT100Parser`` 忽略 DEC 私有模式 ``ESC[?2026h/l``，修正登入時丟出 ``LoginError``。(#224)
+| 2026.09.21 CI 測試矩陣加入 Python 3.15 / 3.15t。(#225)
+| 2026.08.19 相容 PTT 主選單狀態列的短格式（登入判定、``get_time``、呼叫器狀態）。(#223)
 | 2026.08.08 新增兩階段驗證(2FA)畫面偵測，登入時遇到 2FA 會拋出 ``TwoFactorAuthRequired``（繼承自 ``LoginError``）。
 | 2026.07.26 移除樂透 API（``get_lottery`` / ``bet_lottery``）與相關的 ``LotteryField`` / ``LotteryOptionField`` / ``LotteryBetField`` / ``NoSuchLottery``。這是 breaking change：樂透畫面同時違反 ``TargetUnit`` 螢幕比對的三個前提（畫面字串唯一標識狀態、送出後必有回應、按鍵不會被中間層吃掉），維護成本高於價值。
 | 2026.07.21 新增 :doc:`api/set_signature_file` API（``set_signature_file``），可更新使用者名片檔（plan）。
