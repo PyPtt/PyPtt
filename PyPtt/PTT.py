@@ -540,10 +540,15 @@ class API:
         """
         推文。
 
+        PTT 的新留言系統（PTT2 2026/11/28 上線，PTT1 預定 2027/01/09）把推文拆成留言與評分：
+        按 X 只會留言，沒有推、噓、→ 之分，``comment_type`` 不會有作用；
+        只有選了「傳統推文模式」的帳號在開放評分的看板上，才會照 ``comment_type`` 先評分再留言。
+        新系統一則留言最多 15 行、每行 64 字元（中文字算 2 字元），超過的部分會再送一則。
+
         Args:
             board (str): 看板名稱。
             comment_type (:ref:`comment-type`): 推文類型。
-            content (str): 推文內容。
+            content (str): 推文內容，可以用 ``\\n`` 換行，不能有其他控制字元。
             aid (str): 文章編號。
             index (int): 文章編號。
 
@@ -555,8 +560,9 @@ class API:
             RequireLogin: 需要登入。
             NoSuchBoard: 看板不存在。
             NoSuchPost: 文章不存在。
+            ParameterError: 推文內容有換行以外的控制字元。
             NoPermission: 沒有推文權限。
-            NoFastComment: 推文間隔太短。
+            NoFastComment: 推文間隔太短，等待後重試仍然太短。
 
         範例::
 

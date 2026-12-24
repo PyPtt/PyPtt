@@ -10,7 +10,7 @@ on:
 jobs:
   check-version:
     name: Forget to update the version?
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -81,40 +81,8 @@ jobs:
           python -m pip install --upgrade pip
           # 新版 pydantic-core（fastapi 的依賴）不再支援 3.13t，從原始碼建置會失敗；限定 wheel 讓 pip 退回還支援的版本
           pip install .[dev] ${{ matrix.python-version == '3.13t' && '--only-binary=pydantic-core' || '' }}
-      - name: Lint with flake8
-        run: |
-          # stop the build if there are Python syntax errors or undefined names
-          flake8 PyPtt/ --count --select=E9,F63,F7,F82 --show-source --statistics
-          # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-          flake8 PyPtt/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-      - name: Test PyPtt
-        run: |
-          python -m pytest tests/test_init.py \
-          tests/test_i18n.py \
-          tests/test_exceptions.py \
-          tests/test_logger.py \
-          tests/test_vt100_parser.py \
-          tests/test_get_post_list_parser.py \
-          tests/test_pyte_parity.py \
-          tests/test_del_post_unit.py \
-          tests/test_del_post_remove_flow.py \
-          tests/test_set_post_template.py \
-          tests/test_backup_param.py \
-          tests/test_mail_send_flow.py \
-          tests/test_get_board_info_parser.py \
-          tests/test_board_setting_flow.py \
-          tests/test_connect_core_timeout.py \
-          tests/test_incremental_parity.py \
-          tests/test_parse_query_post.py \
-          tests/test_get_post_parser.py \
-          tests/test_get_content_formula.py \
-          tests/test_uao_codec.py \
-          tests/test_new_screen_fixes.py \
-          tests/test_websocket_endpoint.py \
-          tests/test_two_factor_auth.py \
-          tests/test_keystroke_injection.py \
-          tests/test_service_dispatch.py \
-          tests/test_api_server_auth.py
+      - name: Lint and test PyPtt
+        run: bash scripts/check.sh
 
   # Runs the credentialed integration suite (tests/) against a disposable
   # local pttbbs container instead of the real PTT (cloud runners can't reach
@@ -238,7 +206,7 @@ jobs:
     needs: [test, check-version, test-build-docs]
     name: Deploy to PyPI
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -263,7 +231,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v5
       - name: Download build artifact

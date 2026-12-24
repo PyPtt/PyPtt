@@ -369,3 +369,16 @@ def test_layout_20261101(header, board, moderators):
 def test_layout_20261101_board_name_mismatch_raises_no_such_board():
     with pytest.raises(exceptions.NoSuchBoard):
         _info('Test', _info_20261101('名稱: Python  板主: (無)'))
+
+
+def test_layout_with_comment_rating_system():
+    # 新留言與評分系統：推文拆成「留言 (X推文)」與「評分 (%推噓)」，噓文改成「[評分] 噓文」
+    path = os.path.join(os.path.dirname(__file__), 'fixtures', 'comment_rating', 'board_info.txt')
+    with open(path, encoding='utf-8') as f:
+        screen = f.read()
+    info = _info('Python', screen)
+    assert info[BoardField.board] == 'Python'
+    assert info[BoardField.can_comment_post] is True
+    assert info[BoardField.can_boo_post] is False
+    info = _info('Python', screen.replace('[評分] 噓文                不開放', '[評分] 噓文                開放'))
+    assert info[BoardField.can_boo_post] is True
