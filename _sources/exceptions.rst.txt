@@ -5,6 +5,11 @@
 
 | 例外的種類
 
+.. py:exception:: PyPtt.exceptions.UnknownError
+    :module: PyPtt
+
+    未知的錯誤，例如 PTT 停在 PyPtt 認不得的畫面。例外訊息多半會附上當時的畫面。
+
 .. py:exception:: PyPtt.exceptions.RequireLogin
     :module: PyPtt
 
