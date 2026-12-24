@@ -107,6 +107,8 @@
 ^^^^^^^^^^^^^^^^^^^^^^^^
 上面每一段的原理是：``command.ctrl_c`` 在編輯器插入一組 ANSI 色碼，``command.left`` 把游標退到屬性欄位，輸入色碼後 ``command.right`` 移出，接著打上要上色的文字，最後再一個 ``command.ctrl_c`` 把顏色重置。
 
+內文能用的控制鍵只有換行、Tab、``command.ctrl_c`` 和四個方向鍵（``command.up`` / ``down`` / ``left`` / ``right``）。其他控制字元（例如 ``command.ctrl_x``）會讓 PyPtt 丟出 ``ParameterError``，因為它們會離開編輯器，讓後面的文字被當成指令執行。
+
 把多個屬性用 ``;`` 串起來就能疊加，例如 ``1;33;44`` 是「亮黃字配藍底」；同一行也可以放多段不同顏色。實務上包一個小函式重複使用會更好讀：
 
 .. code-block:: python
