@@ -48,6 +48,14 @@ _MENU_ROWS = '''請選取理由：(在選項上按e可修改預設值, 也可按
 _MENU_FOOTER = ' 選擇理由  (Enter)確定 (e)編輯並儲存 (o)其他(不儲存) (1-9)選擇 (q)取消 (h)說明'
 
 REASON_MENU = f'{_HEADER}\n{_MENU_ROWS}\n{_MENU_FOOTER}'
+
+# PTT1 2026-12 起，按 d 後直接是理由文字框，不再先開選單（選單改由 TAB 進入）
+REASON_TEXTBOX = f'''{_HEADER}
+請輸入理由：（可按 TAB 進入選單模式）
+
+此理由會與執行者的資訊一起被記入下列紀錄：
+- 在看板管理紀錄(自動公告，可編輯)您的身份會顯示為[板主]
+- 看板管理稽核紀錄(管理者才可看，不可編輯)另記錄執行者[somebm]與來源IP'''
 REASON_INPUT = f'{_HEADER}\n{_MENU_ROWS}\n請輸入理由(空白返回):\n{_MENU_FOOTER}'
 
 
@@ -192,6 +200,28 @@ class TestRemoveFlow:
             _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
         # only the popup is dismissed; nothing that could answer a later prompt
         assert _flow_keys(api) == [' ']
+
+
+class TestRemoveFlowReasonTextbox:
+    def test_default_reason_is_typed_into_textbox(self, make_api):
+        api = make_api([REASON_TEXTBOX, _bad_prompt('違反板規'), _confirm('違反板規', '一般刪文，非退文'),
+                        REMOVED, ARTICLE_LIST])
+        _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert _flow_keys(api) == ['違反板規' + ENTER, 'n' + ENTER, 'y' + ENTER, ' ']
+        assert api.confirm
+
+    def test_bad_post_reason_is_typed_into_textbox(self, make_api):
+        api = make_api([REASON_TEXTBOX, _bad_prompt('收錢不寄'), _confirm('收錢不寄', '惡退'),
+                        REMOVED, ARTICLE_LIST])
+        _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG',
+                               bad_post_type=PyPtt.BadPostType.OTHER, bad_post_reason='收錢不寄')
+        assert _flow_keys(api) == ['收錢不寄' + ENTER, 'y' + ENTER, 'y' + ENTER, ' ']
+        assert api.bad_post_done
+
+    def test_post_older_than_a_week_with_textbox(self, make_api):
+        api = make_api([REASON_TEXTBOX, _confirm('違反板規', '文章超過一週 (跳過)'), REMOVED, ARTICLE_LIST])
+        _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert _flow_keys(api) == ['違反板規' + ENTER, 'y' + ENTER, ' ']
 
 
 class TestNewFlowReason:

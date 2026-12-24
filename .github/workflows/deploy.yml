@@ -79,7 +79,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install .[dev]
+          # 新版 pydantic-core（fastapi 的依賴）不再支援 3.13t，從原始碼建置會失敗；限定 wheel 讓 pip 退回還支援的版本
+          pip install .[dev] ${{ matrix.python-version == '3.13t' && '--only-binary=pydantic-core' || '' }}
       - name: Lint with flake8
         run: |
           # stop the build if there are Python syntax errors or undefined names
@@ -99,6 +100,7 @@ jobs:
           tests/test_del_post_remove_flow.py \
           tests/test_set_post_template.py \
           tests/test_backup_param.py \
+          tests/test_mail_send_flow.py \
           tests/test_get_board_info_parser.py \
           tests/test_board_setting_flow.py \
           tests/test_connect_core_timeout.py \

@@ -300,6 +300,7 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
     #
     #   d → 請選取理由：1.廣告 2.不當用辭 3.人身攻擊 4.違反板規 5.清理看板 6-9.(空)
     #       (o)其他(不儲存) → 請輸入理由(空白返回):
+    #       （2026-12 起改為 d → 請輸入理由：（可按 TAB 進入選單模式），直接輸入）
     #     → 同時惡退此文?(y/N/q取消)[N]      (文章超過一週時不問，直接「退文設定: 文章超過一週 (跳過)」)
     #     → 請確定移除(Y/N/R修改標題)?[N]   (畫面會預覽「退文設定」與移除後的標題)
     #     → 已移除文章。[按任意鍵繼續]
@@ -325,6 +326,8 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
         connect_core.TargetUnit('請先解除', response=' ', handler=digest_handler, break_detect_after_send=True),
         # 「請輸入理由」的畫面上方仍留著「請選取理由」，所以要排在前面
         connect_core.TargetUnit('請輸入理由(空白返回)', response=new_flow_reason + command.enter, max_match=1),
+        # PTT1 2026-12 起按 d 直接是理由文字框，選單要按 TAB 才會出現
+        connect_core.TargetUnit('請輸入理由：', response=new_flow_reason + command.enter, max_match=1),
         connect_core.TargetUnit('請選取理由', response='o', max_match=1),
         connect_core.TargetUnit('同時惡退此文', response=('y' if bad_post_type else 'n') + command.enter,
                                 max_match=1),

@@ -103,9 +103,21 @@ def mail(api,
 
     cmd = ''.join(cmd_list)
 
+    # send() 逾時和 break_detect_after_send 都回傳 -1，只能靠 handler 分辨有沒有看到寄出畫面
+    mail_sent = False
+
+    def mail_sent_handler(screen):
+        nonlocal mail_sent
+        mail_sent = True
+
     # 定義如何根據情況回覆訊息
     target_list = [
-        connect_core.TargetUnit('請按任意鍵繼續', response=command.enter, break_detect_after_send=True),
+        # PTT1 2026-12 起結尾是「◆ 信件已寄出 [按任意鍵繼續]」；不能只比對「任意鍵繼續」，
+        # 其他錯誤訊息也用同樣的結尾
+        connect_core.TargetUnit('信件已寄出', response=command.enter, handler=mail_sent_handler,
+                                break_detect_after_send=True),
+        connect_core.TargetUnit('請按任意鍵繼續', response=command.enter, handler=mail_sent_handler,
+                                break_detect_after_send=True),
         connect_core.TargetUnit('確定要儲存檔案嗎', response='s' + command.enter),
         connect_core.TargetUnit('是否自存底稿', response=('y' if backup else 'n') + command.enter),
         # max_match=1 是防禦性上限，簽名檔提示只該被回答一次。真 PTT 與本地 pttbbs 都
@@ -123,6 +135,9 @@ def mail(api,
         cmd,
         target_list,
         screen_timeout=api.config.screen_post_timeout)
+    if not mail_sent:
+        log.logger.info(i18n.send_mail, '...', i18n.fail)
+        raise exceptions.UnknownError(api.connect_core.get_screen_queue()[-1])
 
     log.logger.info(i18n.send_mail, '...', i18n.success)
 
