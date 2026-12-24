@@ -313,6 +313,11 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
     new_flow_reason = _new_flow_reason(reason, bad_post_type, bad_post_reason)
     api.post_in_digest = False
     new_flow_bad_post = False
+    refused = False
+
+    def message_handler(screen):
+        nonlocal refused
+        refused = not api.confirm
 
     def digest_handler(screen):
         api.post_in_digest = True
@@ -333,7 +338,8 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
                                 max_match=1),
         connect_core.TargetUnit('請確定移除', response='y' + command.enter, handler=new_flow_confirm_handler,
                                 max_match=1),
-        connect_core.TargetUnit('請按任意鍵繼續', response=' '),
+        # PTT 拒絕刪除（被標記、看板禁止自刪等）的訊息寫成「[按任意鍵繼續]」，沒有「請」
+        connect_core.TargetUnit('按任意鍵繼續', response=' ', handler=message_handler),
         connect_core.TargetUnit('請確定刪除(Y/N', response=confirm_delete_response,
                                 handler=confirm_delete_handler, max_match=1),
     ]
@@ -406,6 +412,16 @@ def del_post(api, board: str, post_aid: Optional[str] = None, post_index: int = 
 
     if not api.confirm:
         log.logger.info(i18n.delete_post, '...', i18n.fail)
+        screen = _api_util.last_screen(api)
+        # pttbbs 關掉拒絕訊息後不會重畫頁尾，等不到完整的文章列表，只能認頁首
+        if refused and '任意鍵' not in screen and any(t in screen for t in screens.Target.InBoard[0]):
+            raise exceptions.NoPermission(i18n.no_permission)
+        # result < 0 時沒有等到文章列表；PTT 若完全沒回應，screen 還是按 d 之前的列表，不能只看畫面
+        if result < 0 or not _api_util.is_article_list(api, screen):
+            # 停在認不得的提示（PTT 又改了流程）時，下一個 API 的按鍵會被打進這個提示，
+            # 後面的 y 甚至可能確認移除；移除只在確認那一步才生效，所以斷線最安全
+            _api_util.close_session(api, 'del_post: stuck on an unrecognised screen, closing connection')
+            raise exceptions.UnknownError(f'del_post: unrecognised screen, connection closed:\n{screen}')
         raise exceptions.NoPermission(i18n.no_permission)
 
     # api.confirm being True means PTT already accepted the delete
