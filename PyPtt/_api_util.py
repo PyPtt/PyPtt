@@ -472,11 +472,11 @@ def is_article_list(api, screen: str) -> bool:
     return connect_core.TargetUnit(screens.Target.InBoard).is_match(screen, api.cursor)
 
 
-def close_session(api) -> None:
+def close_session(api, reason: str = 'board setting: cannot confirm the article list, closing connection') -> None:
     # 確認不了已回到文章列表時，任何後續按鍵 (例如 go_main_menu 開頭的 Space)
     # 都可能落在看板設定的熱鍵上，所以直接斷線並標成未登入。
     if log.logger is not None:
-        log.logger.info('board setting: cannot confirm the article list, closing connection')
+        log.logger.info(reason)
     try:
         api.connect_core.close()
     except Exception:
