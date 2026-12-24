@@ -329,15 +329,14 @@ def parse_query_post(api, ori_screen):
     else:
         post_web = pattern_result.group(0)[6:]
 
-    pattern = re.compile(r'這一篇文章值 [\d]+ Ptt幣')
+    # 開了評分的站台寫成「價值:15 Ptt幣  留言:3 ...」，無價格時是「價值:無」
+    pattern = re.compile(r'(?:這一篇文章值 |價值:)(\d+) ')
     pattern_result = pattern.search(ori_screen_temp)
     if pattern_result is None:
         # 特殊文章無價格
         post_money = -1
     else:
-        post_money = pattern_result.group(0)[7:]
-        post_money = post_money[:post_money.find(' ')]
-        post_money = int(post_money)
+        post_money = int(pattern_result.group(1))
 
     pattern = re.compile(r'[\d]+\/[\d]+')
     pattern_result = pattern.search(cursor_line)

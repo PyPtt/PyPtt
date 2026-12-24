@@ -146,8 +146,9 @@ def get_board_info(api, board: str, get_post_kind: bool, call_by_others: bool) -
         non_board_members_post = value('非看板會員發文') == '開放'
         reply_post = value('回應文章') == '開放'
         self_del_post = value('自刪文章') == '開放'
-        push_post = value('推薦文章 (推文)') == '開放'
-        boo_post = value('噓文') == '開放'
+        # 新留言與評分系統把推文拆成「留言 (X推文)」與「評分 (%推噓)」，噓文改列為「[評分] 噓文」
+        push_post = (value('推薦文章 (推文)') or value('留言 (X推文)')) == '開放'
+        boo_post = (value('噓文') or value('[評分] 噓文')) == '開放'
         fast_push = value('快速連推文章') == '開放'
         m = re.search(r'間隔 (\d+) 秒', value('快速連推文章'))
         min_interval = int(m.group(1)) if m else 0

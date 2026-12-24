@@ -20,12 +20,86 @@ comment_option = [
 ]
 
 
+# 新留言系統 (mbbsd/bbs.c 的 COMMENT_MAX_LINES、include/comments.h 的 COMMENT_LINE_LEN)：
+# 一則留言最多 15 行，每行 64 字元 (中文字算 2 字元)
+COMMENT_MAX_LINES = 15
+COMMENT_LINE_BYTES = 64
+
+
+def _wrap_lines(content: str, max_bytes: int) -> list:
+    """依換行與每行的 Big5 位元組上限切行，空行不留。"""
+    lines = []
+    for paragraph in content.split('\n'):
+        while paragraph:
+            line = paragraph
+            while len(line.encode('big5uao', 'replace')) > max_bytes:
+                line = line[:-1]
+            if not line:
+                # 單一字元就超過上限時至少送出一個字，避免無限迴圈
+                line = paragraph[:1]
+            lines.append(line)
+            paragraph = paragraph[len(line):]
+    return lines
+
+
+def _send_multiline_comment(api, push_content: str) -> str:
+    lines = _wrap_lines(push_content, COMMENT_LINE_BYTES)
+    target_list = [
+        connect_core.TargetUnit('確定要送出嗎', log_level=log.DEBUG, break_detect=True),
+    ]
+    index = api.connect_core.send(command.tab.join(lines[:COMMENT_MAX_LINES]) + command.enter, target_list)
+    if index == -1:
+        raise exceptions.UnknownError('unknown error in comment')
+
+    target_list = [
+        connect_core.TargetUnit(screens.Target.InBoard, log_level=log.DEBUG, break_detect=True),
+    ]
+    api.connect_core.send('y' + command.enter, target_list)
+    return '\n'.join(lines[COMMENT_MAX_LINES:])
+
+
+def _choose_comment_type(push_type: data_type.CommentType, push_option_line: str) -> str:
+    available_push_type = collections.defaultdict(lambda: False)
+    first_available_push_type = None
+
+    if '值得推薦' in push_option_line:
+        available_push_type[data_type.CommentType.PUSH] = True
+
+        if first_available_push_type is None:
+            first_available_push_type = data_type.CommentType.PUSH
+
+    # 評分系統的傳統推文模式沒有「→」，第三項是「只留言」
+    if '只加→註解' in push_option_line or '只留言' in push_option_line:
+        available_push_type[data_type.CommentType.ARROW] = True
+
+        if first_available_push_type is None:
+            first_available_push_type = data_type.CommentType.ARROW
+
+    if '給它噓聲' in push_option_line:
+        available_push_type[data_type.CommentType.BOO] = True
+
+        if first_available_push_type is None:
+            first_available_push_type = data_type.CommentType.BOO
+
+    log.logger.debug('available_push_type', available_push_type)
+
+    if available_push_type[push_type] is False:
+        if first_available_push_type:
+            push_type = first_available_push_type
+
+    if True in available_push_type.values():
+        return str(comment_option.index(push_type))
+    return ''
+
+
 def _comment(api,
              board: str,
              push_type: data_type.CommentType,
              push_content: str,
+             old_max_length: int,
              post_aid: str,
-             post_index: int) -> None:
+             post_index: int) -> str:
+    """送出一則留言，回傳這一則放不下、還沒送出的內容。"""
     _api_util.goto_board(api, board)
 
     cmd_list = []
@@ -46,6 +120,7 @@ def _comment(api,
         connect_core.TargetUnit('您覺得這篇', log_level=log.DEBUG, break_detect=True),
         connect_core.TargetUnit(f'→ {api.ptt_id}: ', log_level=log.DEBUG, break_detect=True),
         connect_core.TargetUnit('加註方式', log_level=log.DEBUG, break_detect=True),
+        connect_core.TargetUnit('請輸入留言 (可多行', log_level=log.DEBUG, break_detect=True),
         connect_core.TargetUnit('禁止快速連續推文', log_level=log.INFO, break_detect=True,
                                 exceptions_=exceptions.NoFastComment()),
         connect_core.TargetUnit('禁止短時間內大量推文', log_level=log.INFO, break_detect=True,
@@ -65,45 +140,32 @@ def _comment(api,
 
     log.logger.debug(i18n.has_comment_permission)
 
-    cmd_list = []
+    if index == 3:
+        return _send_multiline_comment(api, push_content)
 
+    type_key = ''
     if index in (0, 1, 2):
         push_option_line = api.connect_core.get_screen_queue()[-1]
         push_option_line = push_option_line.split('\n')[-1]
 
         log.logger.debug('comment option line', push_option_line)
 
-        available_push_type = collections.defaultdict(lambda: False)
-        first_available_push_type = None
+        type_key = _choose_comment_type(push_type, push_option_line)
 
-        if '值得推薦' in push_option_line:
-            available_push_type[data_type.CommentType.PUSH] = True
+        if '只留言' in push_option_line:
+            # 評分系統：選完評分才進多行留言
+            target_list = [
+                connect_core.TargetUnit('請輸入留言 (可多行', log_level=log.DEBUG, break_detect=True),
+            ]
+            index = api.connect_core.send(type_key, target_list)
+            if index == -1:
+                raise exceptions.UnknownError('unknown error in comment')
+            return _send_multiline_comment(api, push_content)
 
-            if first_available_push_type is None:
-                first_available_push_type = data_type.CommentType.PUSH
+    lines = _wrap_lines(push_content, old_max_length)
 
-        if '只加→註解' in push_option_line:
-            available_push_type[data_type.CommentType.ARROW] = True
-
-            if first_available_push_type is None:
-                first_available_push_type = data_type.CommentType.ARROW
-
-        if '給它噓聲' in push_option_line:
-            available_push_type[data_type.CommentType.BOO] = True
-
-            if first_available_push_type is None:
-                first_available_push_type = data_type.CommentType.BOO
-
-        log.logger.debug('available_push_type', available_push_type)
-
-        if available_push_type[push_type] is False:
-            if first_available_push_type:
-                push_type = first_available_push_type
-
-        if True in available_push_type.values():
-            cmd_list.append(str(comment_option.index(push_type)))
-
-    cmd_list.append(push_content)
+    cmd_list = [type_key]
+    cmd_list.append(lines[0])
     cmd_list.append(command.enter)
     cmd_list.append('y')
     cmd_list.append(command.enter)
@@ -117,6 +179,7 @@ def _comment(api,
     api.connect_core.send(
         cmd,
         target_list)
+    return '\n'.join(lines[1:])
 
 
 def comment(api, board: str, push_type: data_type.CommentType, push_content: str, post_aid: str,
@@ -176,42 +239,22 @@ def comment(api, board: str, push_type: data_type.CommentType, push_content: str
             max_push_length = 58 - len(api.ptt_id)
 
     push_content = push_content.strip()
-    push_list = []
+    for line in push_content.split('\n'):
+        # 留言是逐鍵輸入：\t 會多開一行、\r 會提早送出
+        _api_util.check_no_control_chars(line, 'push_content')
 
     while push_content:
-        # 先找出符合長度限制的最大子字串
-        test_content = push_content
-        while test_content:
-            if len(test_content.encode('big5uao', 'replace')) <= max_push_length:
-                break
-            test_content = test_content[:-1]
-
-        # 找換行符號
-        newline_pos = test_content.find('\n')
-        if newline_pos != -1:
-            # 如果有換行，就切到換行為止
-            push_list.append(push_content[:newline_pos])
-            push_content = push_content[newline_pos + 1:]
-        else:
-            # 沒有換行就用符合長度的最大子字串
-            if not test_content:
-                # 保險起見，避免無限迴圈
-                test_content = push_content[:1]
-            push_list.append(test_content)
-            push_content = push_content[len(test_content):]
-
-    push_list = list(filter(None, push_list))
-
-    for comment in push_list:
 
         log.logger.info(i18n.comment)
 
-        for _ in range(2):
+        for retry in range(2):
             try:
-                _comment(api, board, push_type, comment, post_aid=post_aid, post_index=post_index)
+                push_content = _comment(api, board, push_type, push_content, max_push_length,
+                                        post_aid=post_aid, post_index=post_index)
                 break
             except exceptions.NoFastComment:
-                # screens.show(api.config, api.connect_core.getScreenQueue())
+                if retry == 1:
+                    raise
                 log.logger.info(i18n.wait_for_no_fast_comment)
                 time.sleep(5.2)
 

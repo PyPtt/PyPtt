@@ -1,0 +1,24 @@
+【徵求中】                        你有新信件                     看板《Python》
+[→]閱讀 [z]精華區 [Tab]文摘 [s]選擇看板 [b]進板 [i]看板設定 [^X]轉錄 [/]搜尋
+   編號    日 期 作  者       文  章  標  題                             人氣:1
+>     1    11/30 pypttbot1    □ [測試] PyPtt seed post (pypttbot1)
+      2   111/30 pypttbot2    □ [測試] PyPtt seed post (pypttbot2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+請輸入留言 (可多行，按 TAB 加行，Backspace 刪空行，Ctrl-C 取消)
+pypttbot1:>
+ 留言  (Tab)加行 (BS)刪空行 (↑/↓)切換 (Enter)送出          (^C)放棄 (^Z)說明

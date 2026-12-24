@@ -43,4 +43,5 @@ python -m pytest -q \
   tests/test_two_factor_auth.py \
   tests/test_keystroke_injection.py \
   tests/test_service_dispatch.py \
-  tests/test_api_server_auth.py
+  tests/test_api_server_auth.py \
+  tests/test_comment_rating_screens.py
