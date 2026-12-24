@@ -241,6 +241,28 @@ class TestUnrecognisedScreen:
         assert api.connect_core.closed
         assert not api._is_login
 
+    @pytest.mark.parametrize('message', [
+        '文章被標記，無法刪除，請洽板主',
+        '文章被標記或置底或收入文摘，無法刪除，請洽板主',
+        '抱歉，本看板目前禁止自刪文章。',
+    ])
+    def test_refusal_message_is_dismissed_and_keeps_connection(self, make_api, message):
+        refused = ARTICLE_LIST.rsplit('\n', 1)[0] + f'\n ◆ {message}              [按任意鍵繼續]  '
+        # pttbbs 關掉訊息後不會重畫頁尾
+        api = make_api([refused, ARTICLE_LIST.rsplit('\n', 1)[0]])
+        with pytest.raises(PyPtt.exceptions.NoPermission):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert _flow_keys(api) == [' ']
+        assert not api.connect_core.closed
+        assert api._is_login
+
+    def test_unknown_prompt_after_message_closes_connection(self, make_api):
+        message = ARTICLE_LIST.rsplit('\n', 1)[0] + '\n ◆ 新規定說明              [按任意鍵繼續]  '
+        api = make_api([message, f'{_HEADER}\n請選擇處置方式：'])
+        with pytest.raises(PyPtt.exceptions.UnknownError):
+            _api_del_post.del_post(api, 'give', post_aid='1AbCdEfG')
+        assert api.connect_core.closed
+
     def test_unknown_prompt_after_reason_closes_connection(self, make_api):
         api = make_api([REASON_TEXTBOX, f'{_HEADER}\n請選擇處置方式：'])
         with pytest.raises(PyPtt.exceptions.UnknownError):
