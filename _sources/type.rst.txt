@@ -74,7 +74,7 @@ SearchType
 
 .. py:attribute:: PyPtt.SearchType.COMMENT
 
-    搜尋推文數
+    搜尋推文數。新留言系統上搜尋的是文章列表顯示的數字：開放評分的看板是推噓分數，其他看板是留言數（不能用負數）。
 
 .. py:attribute:: PyPtt.SearchType.MARK
 

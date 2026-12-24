@@ -281,12 +281,16 @@
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">PyPtt.API.</span></span><span class="sig-name descname"><span class="pre">comment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">board</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comment_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CommentType</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
 <dd><p>推文。</p>
+<p>PTT 的新留言系統（PTT2 2026/11/28 上線，PTT1 預定 2027/01/09）把推文拆成留言與評分：
+按 X 只會留言，沒有推、噓、→ 之分，<code class="docutils literal notranslate"><span class="pre">comment_type</span></code> 不會有作用；
+只有選了「傳統推文模式」的帳號在開放評分的看板上，才會照 <code class="docutils literal notranslate"><span class="pre">comment_type</span></code> 先評分再留言。
+新系統一則留言最多 15 行、每行 64 字元（中文字算 2 字元），超過的部分會再送一則。</p>
 <dl class="field-list simple">
 <dt class="field-odd">參數<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>board</strong> (<em>str</em>) -- 看板名稱。</p></li>
 <li><p><strong>comment_type</strong> (<a class="reference internal" href="../type.html#comment-type"><span class="std std-ref">CommentType</span></a>) -- 推文類型。</p></li>
-<li><p><strong>content</strong> (<em>str</em>) -- 推文內容。</p></li>
+<li><p><strong>content</strong> (<em>str</em>) -- 推文內容，可以用 <code class="docutils literal notranslate"><span class="pre">\n</span></code> 換行，不能有其他控制字元。</p></li>
 <li><p><strong>aid</strong> (<em>str</em>) -- 文章編號。</p></li>
 <li><p><strong>index</strong> (<em>int</em>) -- 文章編號。</p></li>
 </ul>
@@ -300,8 +304,9 @@
 <li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.RequireLogin" title="PyPtt.PyPtt.exceptions.RequireLogin"><strong>RequireLogin</strong></a> -- 需要登入。</p></li>
 <li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.NoSuchBoard" title="PyPtt.PyPtt.exceptions.NoSuchBoard"><strong>NoSuchBoard</strong></a> -- 看板不存在。</p></li>
 <li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.NoSuchPost" title="PyPtt.PyPtt.exceptions.NoSuchPost"><strong>NoSuchPost</strong></a> -- 文章不存在。</p></li>
+<li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.ParameterError" title="PyPtt.PyPtt.exceptions.ParameterError"><strong>ParameterError</strong></a> -- 推文內容有換行以外的控制字元。</p></li>
 <li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.NoPermission" title="PyPtt.PyPtt.exceptions.NoPermission"><strong>NoPermission</strong></a> -- 沒有推文權限。</p></li>
-<li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.NoFastComment" title="PyPtt.PyPtt.exceptions.NoFastComment"><strong>NoFastComment</strong></a> -- 推文間隔太短。</p></li>
+<li><p><a class="reference internal" href="../exceptions.html#PyPtt.PyPtt.exceptions.NoFastComment" title="PyPtt.PyPtt.exceptions.NoFastComment"><strong>NoFastComment</strong></a> -- 推文間隔太短，等待後重試仍然太短。</p></li>
 </ul>
 </dd>
 </dl>
@@ -372,7 +377,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e69146aa"></script>
+</div><script src="../_static/documentation_options.js?v=9ac3f2ec"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
