@@ -149,3 +149,9 @@ A few `_api_*` modules use fixed-column string slices on parsed screens (notably
 ### Python version support
 
 Python 3.11+. CI runs against 3.11–3.14 including free-threading variants (`3.13t`, `3.14t`).
+
+<!-- plyline:start -->
+## Plyline
+
+If `git config plyline.check` prints anything in your clone, run `plyline rules` before you start a task and follow the rules it prints. If the `plyline` command is missing, tell the person who gave you the task. If `git config plyline.check` prints nothing, Plyline isn't set up in your clone: ignore this section.
+<!-- plyline:end -->
