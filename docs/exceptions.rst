@@ -162,6 +162,11 @@
     參數錯誤，呼叫時傳入的參數值或組合不合法（例如 :doc:`api/post` 於 ``anonymous=False``
     時仍傳入 ``display_id``）。
 
+.. py:exception:: PyPtt.exceptions.PostInDigest
+    :module: PyPtt
+
+    文章已收入看板文摘，PTT 拒絕刪除。請先在文章列表按 g 解除文摘。
+
 .. py:exception:: PyPtt.exceptions.BadPostNotRecorded
     :module: PyPtt
 
