@@ -8,6 +8,8 @@ Version is defined in `PyPtt/__init__.py` (`__version__`).
 
 `setup.py` reads `__version__` and appends `.dev{GITHUB_RUN_NUMBER}` when building on a non-master branch. The CI check (`Forget to update the version?`) fails if the built version's prefix matches the latest PyPI release.
 
+The version check and the PyPI and GHCR deploys run only on `master`, or when the workflow is started by hand. Started by hand on another branch, it publishes to TestPyPI and pushes a test image.
+
 Before merging a feature branch, ensure the version is ahead of PyPI:
 
 ```bash
@@ -32,10 +34,12 @@ flake8 PyPtt/ --count --exit-zero --max-complexity=10 --max-line-length=127 --st
 ```
 
 ### Run tests
-Unit tests (no network required — run these during development):
+Lint and unit tests (no network required — run these during development):
 ```bash
-python -m pytest tests/test_init.py tests/test_i18n.py tests/test_exceptions.py tests/test_logger.py tests/test_parse_query_post.py tests/test_get_post_parser.py tests/test_vt100_parser.py tests/test_get_post_list_parser.py tests/test_pyte_parity.py tests/test_backup_param.py tests/test_mail_send_flow.py tests/test_get_board_info_parser.py tests/test_board_setting_flow.py tests/test_new_screen_fixes.py tests/test_websocket_endpoint.py tests/test_del_post_remove_flow.py tests/test_set_post_template.py tests/test_two_factor_auth.py tests/test_keystroke_injection.py tests/test_service_dispatch.py tests/test_api_server_auth.py
+bash scripts/check.sh
 ```
+
+The script installs the dev extra into `.venv` with `uv`. CI runs the same script, so add new no-network test files to its list.
 
 `test_pyte_parity.py` cross-checks `VT100Parser` against the `pyte` reference VT100 emulator on captured PTT byte streams (`tests/fixtures/vt100/*.bin`). Skipped if `pyte` isn't installed.
 
