@@ -2,6 +2,8 @@
 ====================
 | 這裡寫著 PyPtt 的故事。
 
+| 2026.12.24 支援 PTT 的新留言與評分系統（PTT2 已上線，PTT1 預定 2027.01.09）：``comment`` 一則留言最多 15 行，``get_post``、``get_board_info`` 與文章列表也認得新畫面。
+| 2026.12.24 ``comment`` 遇到推文間隔太短，等待後重試仍失敗時，改為丟出 ``NoFastComment``，不再當成推文成功。
 | 2026.12.22 修正 PTT 更改寄信結尾提示後 ``mail`` 每封多等 60 秒的問題；沒有等到寄出成功的畫面時改為丟出 ``UnknownError``，不再當成寄出成功。
 | 2026.12.12 ``api_server`` 必須設定 ``PYPTT_API_TOKEN`` 才能啟動，``/api`` 要帶 ``Authorization: Bearer <token>``，見 :doc:`Docker Image <docker>`。
 | 2026.12.12 ``api_server`` 呼叫失敗時，log 和錯誤回應都不再帶 ``args``，log 也只記例外型別與 stack、不記例外訊息，避免 ``ptt_pw`` 這類密碼以明文留在 log 裡。
