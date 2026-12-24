@@ -281,6 +281,8 @@
 <div class="line">這裡寫著 PyPtt 的故事。</div>
 </div>
 <div class="line-block">
+<div class="line">2026.12.24 支援 PTT 的新留言與評分系統（PTT2 已上線，PTT1 預定 2027.01.09）：<code class="docutils literal notranslate"><span class="pre">comment</span></code> 一則留言最多 15 行，<code class="docutils literal notranslate"><span class="pre">get_post</span></code>、<code class="docutils literal notranslate"><span class="pre">get_board_info</span></code> 與文章列表也認得新畫面。</div>
+<div class="line">2026.12.24 <code class="docutils literal notranslate"><span class="pre">comment</span></code> 遇到推文間隔太短，等待後重試仍失敗時，改為丟出 <code class="docutils literal notranslate"><span class="pre">NoFastComment</span></code>，不再當成推文成功。</div>
 <div class="line">2026.12.22 修正 PTT 更改寄信結尾提示後 <code class="docutils literal notranslate"><span class="pre">mail</span></code> 每封多等 60 秒的問題；沒有等到寄出成功的畫面時改為丟出 <code class="docutils literal notranslate"><span class="pre">UnknownError</span></code>，不再當成寄出成功。</div>
 <div class="line">2026.12.12 <code class="docutils literal notranslate"><span class="pre">api_server</span></code> 必須設定 <code class="docutils literal notranslate"><span class="pre">PYPTT_API_TOKEN</span></code> 才能啟動，<code class="docutils literal notranslate"><span class="pre">/api</span></code> 要帶 <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>，見 <a class="reference internal" href="docker.html"><span class="doc">Docker Image</span></a>。</div>
 <div class="line">2026.12.12 <code class="docutils literal notranslate"><span class="pre">api_server</span></code> 呼叫失敗時，log 和錯誤回應都不再帶 <code class="docutils literal notranslate"><span class="pre">args</span></code>，log 也只記例外型別與 stack、不記例外訊息，避免 <code class="docutils literal notranslate"><span class="pre">ptt_pw</span></code> 這類密碼以明文留在 log 裡。</div>
@@ -383,7 +385,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=e69146aa"></script>
+</div><script src="_static/documentation_options.js?v=9ac3f2ec"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
