@@ -36,6 +36,14 @@ def test_query_post_info_box_with_rating_is_query_post(target):
     assert connect_core.TargetUnit(target).is_match(screen, '>')
 
 
+@pytest.mark.parametrize('target', [screens.Target.PTT1_QueryPost, screens.Target.PTT2_QueryPost])
+def test_half_drawn_post_info_box_is_not_query_post(target):
+    # 頁尾最後才畫出來，還沒看到就解析會讀到不完整的資訊框
+    screen = _fx('query_post.txt').replace('│ 價值:', '│ 文章網址: https://www.ptt.cc/bbs/Python/M.1.A.2.html\n│ 價值:', 1)
+    half_drawn = screen[:screen.index(' 文章資訊 ')]
+    assert not connect_core.TargetUnit(target).is_match(half_drawn, '>')
+
+
 def _query(screen):
     api = MagicMock()
     api.cursor = '>'
