@@ -5,13 +5,26 @@
 | 2026.12.24 ``del_post`` 停在認不得的畫面或等不到 PTT 回應時，改為直接斷線並丟出 ``UnknownError``，之後要重新登入。以前會丟 ``NoPermission`` 並留在原畫面，下一個 API 的按鍵可能誤觸刪文。
 | 2026.12.24 支援 PTT 的新留言與評分系統（PTT2 已上線，PTT1 預定 2027.01.09）：``comment`` 一則留言最多 15 行，``get_post``、``get_board_info`` 與文章列表也認得新畫面。
 | 2026.12.24 ``comment`` 遇到推文間隔太短，等待後重試仍失敗時，改為丟出 ``NoFastComment``，不再當成推文成功。
+| 2026.12.24 ``api_server`` 必須設定 ``PYPTT_API_TOKEN`` 才能啟動，``/api`` 要帶 ``Authorization: Bearer <token>``，見 :doc:`Docker Image <docker>`。
+| 2026.12.24 ``api_server`` 呼叫失敗時，log 和錯誤回應都不再帶 ``args``，log 也只記例外型別與 stack、不記例外訊息，避免 ``ptt_pw`` 這類密碼以明文留在 log 裡。
+| 2026.12.24 ``Service.call`` 只接受 ``PyPtt.API`` 的公開方法，``__init__`` 這類 dunder 或私有成員一律丟出 ``ParameterError``。
+| 2026.12.24 文字參數含控制字元時丟出 ``ParameterError``：看板名稱、使用者 ID、搜尋條件、標題、推文（換行除外）。文章、信件、紅包袋、名片檔內文允許換行、Tab、``ctrl_c`` 與方向鍵，見 :doc:`examples`。
+| 2026.12.24 修正 VT100 解析器把其他使用者文字裡的 ``=ESC=`` 當成控制序列，以及游標座標沒有限制在畫面範圍內的問題。
 | 2026.12.22 修正 PTT 更改寄信結尾提示後 ``mail`` 每封多等 60 秒的問題；沒有等到寄出成功的畫面時改為丟出 ``UnknownError``，不再當成寄出成功。
-| 2026.12.12 ``api_server`` 必須設定 ``PYPTT_API_TOKEN`` 才能啟動，``/api`` 要帶 ``Authorization: Bearer <token>``，見 :doc:`Docker Image <docker>`。
-| 2026.12.12 ``api_server`` 呼叫失敗時，log 和錯誤回應都不再帶 ``args``，log 也只記例外型別與 stack、不記例外訊息，避免 ``ptt_pw`` 這類密碼以明文留在 log 裡。
-| 2026.12.12 ``Service.call`` 只接受 ``PyPtt.API`` 的公開方法，``__init__`` 這類 dunder 或私有成員一律丟出 ``ParameterError``。
-| 2026.12.12 文字參數含控制字元時丟出 ``ParameterError``：看板名稱、使用者 ID、搜尋條件、標題、推文（換行除外）。文章、信件、紅包袋、名片檔內文允許換行、Tab、``ctrl_c`` 與方向鍵，見 :doc:`examples`。
-| 2026.12.12 修正 VT100 解析器把其他使用者文字裡的 ``=ESC=`` 當成控制序列，以及游標座標沒有限制在畫面範圍內的問題。
+| 2026.12.14 ``del_post`` 相容 PTT1 改版後直接輸入理由的刪文畫面，修正板主刪除他人文章時丟出 ``NoPermission``，且下一個 API 的按鍵被當成刪文理由的問題。(#244)
 | 2026.12.09 新增 ``submit_otp`` API，支援兩階段驗證(2FA)登入：``login`` 遇到 2FA 時丟出 ``TwoFactorAuthRequired`` 並保留連線，app 取得驗證碼後呼叫 ``submit_otp`` 繼續登入。
+| 2026.12.09 新增 :doc:`api/set_post_template` API（``set_post_template``），板主可更換看板文章類別的發文範本。(#241)
+| 2026.11.23 ``del_post`` 相容 PTT1 新的「移除文章」流程；文章已收入文摘、PTT 拒絕刪除時丟出新增的 ``PostInDigest``。(#240)
+| 2026.11.23 修正 ``bucket`` 已經設定成功，離開看板設定時卻丟出 ``UnknownError`` 的問題。(#240)
+| 2026.11.13 修正看板標頭沒有顯示看板名稱時，搜尋文章會丟出 ``NoSuchBoard`` 的問題。(#238)
+| 2026.11.13 修正 ``get_post_list`` 遇到推文數「爆」時，日期、作者、標題錯位的問題。(#236)
+| 2026.11.13 修正文章內文含超連結控制碼（OSC 8）時，``get_post`` 讀取失敗的問題。(#236)
+| 2026.11.13 連續存取同一個看板時不再重新進板，搜尋條件相同時沿用搜尋結果，加快連續讀文。(#237)
+| 2026.11.06 PTT1 的 WebSocket 網址改用 ``wss://ws.ptt.cc/bbs``，修正連線時丟出 ``ConnectError``。(#235)
+| 2026.11.01 相容 PTT1 新版看板設定畫面，修正所有看板都丟出 ``NoSuchBoard``，以及 ``set_board_title``、``bucket`` 無法使用的問題。(#233)
+| 2026.10.24 ``get_time`` 在 10 點前回傳的小時補零，固定為 ``HH:MM``。(#232)
+| 2026.10.20 相容 PTT 新版看板設定與文章列表，修正所有看板都丟出 ``NoSuchBoard``，以及 ``get_post``、``get_post_list``、``get_newest_index``、``give_money``、``get_all_boards``、``get_favourite_boards``、``set_board_title``、``bucket`` 的問題。(#229)
+| 2026.10.20 ``get_newest_index`` 搜尋不到文章時改為丟出 ``NoSearchResult``；``give_money`` 金額太少時改為丟出 ``ParameterError``。(#229)
 | 2026.10.09 相容 PTT 新版主選單狀態列（登入判定、``get_time``），修正登入時丟出 ``LoginError``。(#227)
 | 2026.10.09 ``VT100Parser`` 依 ECMA-48 略過未知 CSI 與孤立 ESC，修正登入時丟出 ``LoginError``。(#227)
 | 2026.09.27 ``VT100Parser`` 忽略 DSR 查詢 ``ESC[6n``，修正登入時丟出 ``LoginError``。(#226)
