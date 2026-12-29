@@ -146,7 +146,7 @@ class API:
         connect_mode = kwargs.get('connect_mode', data_type.ConnectMode.WEBSOCKETS)
 
         check_value.check_type(connect_mode, data_type.ConnectMode, 'connect_mode')
-        if host in [data_type.HOST.PTT1, data_type.HOST.PTT2] and connect_mode is data_type.ConnectMode.TELNET:
+        if host in [data_type.HOST.PTT1, data_type.HOST.PTT2] and connect_mode == data_type.ConnectMode.TELNET:
             raise exceptions.ParameterError('[PyPtt] TELNET is not available on PTT1 and PTT2')
         self.config.connect_mode = connect_mode
 

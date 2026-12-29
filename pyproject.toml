@@ -36,7 +36,6 @@ dependencies = [
     "websockets>=12",
     "certifi",
     "requests>=2.32",
-    "AutoStrEnum",
     "PyYAML",
 ]
 

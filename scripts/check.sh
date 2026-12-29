@@ -19,6 +19,7 @@ flake8 PyPtt/ --count --exit-zero --max-complexity=10 --max-line-length=127 --st
 
 python -m pytest -q \
   tests/test_init.py \
+  tests/test_data_type.py \
   tests/test_i18n.py \
   tests/test_exceptions.py \
   tests/test_logger.py \

@@ -2,6 +2,8 @@
 ====================
 | 這裡寫著 PyPtt 的故事。
 
+| 2026.12.29 移除 AutoStrEnum 相依套件，``PostField``、``SearchType`` 等型別改用標準函式庫的 ``StrEnum``，成員現在有 ``.name`` 和 ``.value``。參數仍可傳成員名稱的字串，但 ``isinstance('PUSH', PyPtt.CommentType)`` 這類用字串判斷型別的寫法會變成 ``False``。``get_board_info``、``get_mail`` 等 API 回傳的 dict 用 ``yaml.safe_dump`` 輸出前，要先把 key 轉成 ``str``。
+| 2026.12.29 修正以字串指定 ``connect_mode`` 為 ``TELNET`` 時，沒有擋下 PTT1 和 PTT2 的問題。
 | 2026.12.24 ``del_post`` 停在認不得的畫面或等不到 PTT 回應時，改為直接斷線並丟出 ``UnknownError``，之後要重新登入。以前會丟 ``NoPermission`` 並留在原畫面，下一個 API 的按鍵可能誤觸刪文。
 | 2026.12.24 支援 PTT 的新留言與評分系統（PTT2 已上線，PTT1 預定 2027.01.09）：``comment`` 一則留言最多 15 行，``get_post``、``get_board_info`` 與文章列表也認得新畫面。
 | 2026.12.24 ``comment`` 遇到推文間隔太短，等待後重試仍失敗時，改為丟出 ``NoFastComment``，不再當成推文成功。

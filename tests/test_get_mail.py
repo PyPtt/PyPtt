@@ -46,8 +46,8 @@ def test_get_mail_search_type_is_honored(monkeypatch):
             return 999
 
     # search_type/search_condition alone (no search_list) must reach the builder.
-    # Both the enum and its string name are accepted (SearchType._MagicMeta lets
-    # isinstance('AUTHOR', SearchType) pass), matching get_post's validation loop.
+    # Both the enum and its string name are accepted (the HTTP API can only
+    # send strings), matching get_post's validation loop.
     for st in ("AUTHOR", data_type.SearchType.AUTHOR):
         captured.clear()
         with pytest.raises(_StopBeforeNetwork):
