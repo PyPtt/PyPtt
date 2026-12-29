@@ -1,8 +1,17 @@
 import time
 from enum import IntEnum
+from enum import StrEnum
 from enum import auto
 
-from AutoStrEnum import AutoStrEnum
+
+class AutoStrEnum(StrEnum):
+    @staticmethod
+    def _generate_next_value_(name, start, count, last_values):
+        return name
+
+    # API 回傳的 dict 以這些成員當 key，用預設的 repr 印出來會變成 {<PostField.title: 'title'>: ...}；
+    # get_newest_index 的快取 key 也靠它讓字串與成員視為相同的搜尋條件
+    __repr__ = str.__repr__
 
 
 class Language:

@@ -1,10 +1,19 @@
+from enum import StrEnum
+
 from . import exceptions
 from . import i18n
 from . import log
 
 
+def _is_type(value, value_type) -> bool:
+    if isinstance(value_type, type) and issubclass(value_type, StrEnum):
+        # HTTP API 只能傳字串，所以成員名稱也算合法
+        return isinstance(value, str) and value in value_type.__members__
+    return isinstance(value, value_type)
+
+
 def check_type(value, value_type, name) -> None:
-    if not isinstance(value, value_type):
+    if not _is_type(value, value_type):
         if value_type is str:
             raise TypeError(f'[PyPtt] {name} {i18n.must_be_a_string}, but got {value}')
         elif value_type is int:

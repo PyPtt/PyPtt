@@ -192,8 +192,7 @@ def comment(api, board: str, push_type: data_type.CommentType, push_content: str
 
     check_value.check_type(board, str, 'board')
 
-    if not isinstance(push_type, data_type.CommentType):
-        raise TypeError('CommentType must be data_type.CommentType')
+    check_value.check_type(push_type, data_type.CommentType, 'comment_type')
 
     check_value.check_type(push_content, str, 'push_content')
     # 換行是推文分段用的 (下面會切成多則推文)，不會直接送進終端機

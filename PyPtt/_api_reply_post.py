@@ -19,8 +19,7 @@ def reply_post(api, reply_to: data_type.ReplyTo, board: str, content: str, sign_
     if not api.is_registered_user:
         raise exceptions.UnregisteredUser(lib_util.get_current_func_name())
 
-    if not isinstance(reply_to, data_type.ReplyTo):
-        raise TypeError('ReplyTo must be data_type.ReplyTo')
+    check_value.check_type(reply_to, data_type.ReplyTo, 'reply_to')
 
     check_value.check_type(board, str, 'board')
     check_value.check_type(content, str, 'content')

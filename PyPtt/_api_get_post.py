@@ -5,8 +5,6 @@ import re
 import time
 from typing import Dict, List, Optional, Tuple
 
-from AutoStrEnum import AutoJsonEncoder
-
 from . import _api_util
 from . import check_value
 from . import command
@@ -91,7 +89,7 @@ def get_post(api, board: str, aid: Optional[str] = None, index: Optional[int] = 
         log.logger.debug('Wait for retry repost')
         time.sleep(0.1)
 
-    post = json.dumps(post, cls=AutoJsonEncoder)
+    post = json.dumps(post)
     return json.loads(post)
 
 

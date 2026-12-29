@@ -2,8 +2,6 @@ import json
 import re
 from typing import Dict
 
-from AutoStrEnum import AutoJsonEncoder
-
 from . import _api_util
 from . import check_value
 from . import command
@@ -175,5 +173,5 @@ def get_user(api, ptt_id: str) -> Dict:
     }
     api._exist_user_list.add(ptt_id.lower())
 
-    user = json.dumps(user, cls=AutoJsonEncoder)
+    user = json.dumps(user)
     return json.loads(user)
