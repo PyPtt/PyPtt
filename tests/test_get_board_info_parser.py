@@ -382,3 +382,27 @@ def test_layout_with_comment_rating_system():
     assert info[BoardField.can_boo_post] is False
     info = _info('Python', screen.replace('[評分] 噓文                不開放', '[評分] 噓文                開放'))
     assert info[BoardField.can_boo_post] is True
+
+
+# 2027-01-01 PTT1 改版: 「中文敘述」改名「看板標題(敘述)」並移到第 2 列；
+# 「轉錄文章自動記錄」開啟時只寫「會」，不再註記「(需發文權限)」
+def test_layout_20270101_title_row_and_crosspost_record():
+    info = _info('Gossiping', _fixture('gossiping_20270101.txt'))
+    assert info[BoardField.mandarin_des] == '[八翻] 開機了耶'
+    assert info[BoardField.moderators] == ['bm_one', 'bm_two', '初音未來']
+    assert info[BoardField.does_tran_post_auto_recorded_and_require_post_permissions] is True
+    assert info[BoardField.min_interval_between_comments] == 5
+    assert info[BoardField.require_login_time] == 360
+
+
+def test_layout_20270101_moderator_view():
+    info = _info('give', _fixture('give_20270101.txt'))
+    for field, expected in _COMMON_GIVE.items():
+        assert info[field] == expected, field
+
+
+def test_layout_20270101_crosspost_record_off():
+    screen = re.sub(r'(轉錄文章自動記錄 +)會', r'\1不會', _fixture('give_20270101.txt'))
+    assert '不會' in screen
+    info = _info('give', screen)
+    assert info[BoardField.does_tran_post_auto_recorded_and_require_post_permissions] is False
