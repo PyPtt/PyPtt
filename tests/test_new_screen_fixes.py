@@ -397,7 +397,7 @@ def test_favourites_old_screen():
     ]
 
 
-@pytest.mark.parametrize('name', ['favourites_new_p1.txt', 'favourites_old.txt'])
+@pytest.mark.parametrize('name', ['favourites_new_p1.txt', 'favourites_old.txt', 'favourites_20270101.txt'])
 def test_favourites_target_matches(name):
     target_list = []
     core = MagicMock()
@@ -405,6 +405,16 @@ def test_favourites_target_matches(name):
     core.get_screen_queue.return_value = [_fx('favourites_new_p5.txt')]
     _api_get_favourite_board.get_favourite_board(_mock_api(core))
     assert target_list[0].is_match(_fx(name), '>')
+
+
+# 2027-01-01 起聊天選單的「顯示上幾次熱訊」改成「顯示訊息記錄」；認不出選單時 get_user 每次多等一輪逾時
+def test_talk_menu_20270101_is_in_talk():
+    assert connect_core.TargetUnit(screens.Target.InTalk).is_match(_fx('talk_menu_20270101.txt'), '>')
+
+
+def test_half_drawn_talk_menu_is_not_in_talk():
+    half_drawn = _fx('talk_menu_20270101.txt').rstrip('\n').rsplit('\n', 1)[0]
+    assert not connect_core.TargetUnit(screens.Target.InTalk).is_match(half_drawn, '>')
 
 
 @pytest.mark.parametrize('bar, expected', [

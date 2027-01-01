@@ -23,8 +23,8 @@ def get_favourite_board(api) -> list:
     cmd = ''.join(cmd_list)
 
     target_list = [
-        # 舊版頁尾有「選擇看板」，新版沒有；標頭與頁尾的「已讀/未讀」新舊都有
-        connect_core.TargetUnit(['【看板列表】', '已讀/未讀'], break_detect=True)
+        # 頁尾最後才畫；2027-01-01 起 PTT1 的頁尾擠掉「已讀/未讀」，改認「我的最愛」
+        connect_core.TargetUnit(['【看板列表】', ['已讀/未讀', '我的最愛  (a)增加看板']], break_detect=True)
     ]
 
     log.logger.info(i18n.get_favourite_board_list)
