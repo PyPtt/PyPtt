@@ -78,6 +78,8 @@ def reply_post(api, reply_to: data_type.ReplyTo, board: str, content: str, sign_
         raise exceptions.ParameterError(f'unsupported reply_to: {reply_to}')
     log.logger.info(reply_msg)
 
+    content = lib_util.uniform_new_line(content)
+
     cmd = ''.join(cmd_list)
     target_list = [
         connect_core.TargetUnit('任意鍵繼續', break_detect=True),

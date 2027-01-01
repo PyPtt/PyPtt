@@ -171,6 +171,21 @@ class TestEditorContent:
         _assert_rejected(api, _api_reply_post.reply_post, data_type.ReplyTo.BOARD, 'Test', EDITOR_ESCAPE, 0,
                          '1TJH_XY0', 0)
 
+    @pytest.mark.parametrize('content', ['第一行\n第二行', '第一行\r\n第二行'])
+    def test_reply_keeps_line_breaks(self, api, monkeypatch, content):
+        monkeypatch.setattr(_api_util, 'check_board', lambda *args, **kwargs: None)
+        monkeypatch.setattr(_api_util, 'goto_board', lambda *args, **kwargs: None)
+        editor_keys = []
+
+        def send(msg, target_list, *args, **kwargs):
+            editor = next(t for t in target_list if t.is_match('編輯文章', '>'))
+            editor_keys.append(editor.get_response('編輯文章'))
+            return 0
+
+        api.connect_core.send = send
+        _api_reply_post.reply_post(api, data_type.ReplyTo.BOARD, 'Test', content, 0, '1TJH_XY0', 0)
+        assert editor_keys == ['第一行\r\n第二行' + command.enter + command.ctrl_x]
+
     def test_mail_content_rejected(self, api):
         _assert_rejected(api, _api_mail.mail, 'CodingMan', 'title', EDITOR_ESCAPE, 0)
 
