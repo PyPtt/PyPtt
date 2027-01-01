@@ -285,6 +285,12 @@
 <div class="line">例外的種類</div>
 </div>
 <dl class="py exception">
+<dt class="sig sig-object py" id="PyPtt.PyPtt.exceptions.UnknownError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">PyPtt.exceptions.</span></span><span class="sig-name descname"><span class="pre">UnknownError</span></span><a class="headerlink" href="#PyPtt.PyPtt.exceptions.UnknownError" title="連結到這個定義">¶</a></dt>
+<dd><p>未知的錯誤，例如 PTT 停在 PyPtt 認不得的畫面。例外訊息多半會附上當時的畫面。</p>
+</dd></dl>
+
+<dl class="py exception">
 <dt class="sig sig-object py" id="PyPtt.PyPtt.exceptions.RequireLogin">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">PyPtt.exceptions.</span></span><span class="sig-name descname"><span class="pre">RequireLogin</span></span><a class="headerlink" href="#PyPtt.PyPtt.exceptions.RequireLogin" title="連結到這個定義">¶</a></dt>
 <dd><p>需要登入。</p>
@@ -467,6 +473,12 @@
 </dd></dl>
 
 <dl class="py exception">
+<dt class="sig sig-object py" id="PyPtt.PyPtt.exceptions.PostInDigest">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">PyPtt.exceptions.</span></span><span class="sig-name descname"><span class="pre">PostInDigest</span></span><a class="headerlink" href="#PyPtt.PyPtt.exceptions.PostInDigest" title="連結到這個定義">¶</a></dt>
+<dd><p>文章已收入看板文摘，PTT 拒絕刪除。請先在文章列表按 g 解除文摘。</p>
+</dd></dl>
+
+<dl class="py exception">
 <dt class="sig sig-object py" id="PyPtt.PyPtt.exceptions.BadPostNotRecorded">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">PyPtt.exceptions.</span></span><span class="sig-name descname"><span class="pre">BadPostNotRecorded</span></span><a class="headerlink" href="#PyPtt.PyPtt.exceptions.BadPostNotRecorded" title="連結到這個定義">¶</a></dt>
 <dd><p>板主刪除他人文章並指定 <a class="reference internal" href="type.html#bad-post-type"><span class="std std-ref">BadPostType</span></a> 時，文章已成功刪除，但 PTT 端沒有完成惡退（劣文）
@@ -504,7 +516,7 @@
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2017 ~ 2026, CodingMan
+                Copyright &#169; 2017 ~ 2027, CodingMan
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -531,6 +543,7 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">例外</a><ul>
+<li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.UnknownError"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.UnknownError</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.RequireLogin"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.RequireLogin</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.NoPermission"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.NoPermission</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.LoginError"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.LoginError</span></code></a></li>
@@ -561,6 +574,7 @@
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.SetContactMailFirst"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.SetContactMailFirst</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.ResetYourContactEmail"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.ResetYourContactEmail</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.ParameterError"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.ParameterError</span></code></a></li>
+<li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.PostInDigest"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.PostInDigest</span></code></a></li>
 <li><a class="reference internal" href="#PyPtt.PyPtt.exceptions.BadPostNotRecorded"><code class="docutils literal notranslate"><span class="pre">PyPtt.exceptions.BadPostNotRecorded</span></code></a></li>
 </ul>
 </li>
@@ -573,7 +587,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8805cef6"></script>
+</div><script src="_static/documentation_options.js?v=bf4f8ad8"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
