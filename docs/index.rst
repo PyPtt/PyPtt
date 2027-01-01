@@ -40,6 +40,8 @@ PyPtt
 
 重要消息
 --------------------
+| 2026.12.09 支援兩階段驗證(2FA)登入，詳見 :doc:`submit_otp <api/login_logout>`
+| 2026.07.26 移除樂透 API（breaking change），詳見 :doc:`更新日誌 <changelog>`
 | 2025.10.18 支援 Python 3.14 Free Threaded
 | 2025.09.06 發佈 `PTT MCP server`_
 

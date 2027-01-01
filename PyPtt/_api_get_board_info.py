@@ -140,7 +140,8 @@ def get_board_info(api, board: str, get_post_kind: bool, call_by_others: bool) -
             m = re.search(r'^[> ]*\d+\. +(?:\(\w\))?' + re.escape(label) + r' +(.+?) *$', ori_screen, re.M)
             return re.sub(r' *\(限[^)]*\)$', '', m.group(1)) if m else ''
 
-        chinese_des = value('中文敘述')
+        # 2027-01-01 起 PTT1 改名為「看板標題(敘述)」
+        chinese_des = value('看板標題(敘述)') or value('中文敘述')
         open_status = value('公開狀態 (是否隱形)') == '公開'
         into_top_ten_when_hide = value('隱板時進入十大排行榜') == '可以'
         non_board_members_post = value('非看板會員發文') == '開放'
@@ -155,7 +156,8 @@ def get_board_info(api, board: str, get_post_kind: bool, call_by_others: bool) -
         push_record_ip = value('推文時記錄來源 IP') == '自動記錄'
         push_aligned = value('推文開頭自動對齊') == '對齊'
         moderator_can_del_illegal_content = value('板主刪除部份違規文字') == '可'
-        tran_post_auto_recorded_and_require_post_permissions = value('轉錄文章自動記錄') == '會 (需發文權限)'
+        # 2027-01-01 起 PTT1 開啟時只寫「會」，之前是「會 (需發文權限)」；關閉都是「不會」
+        tran_post_auto_recorded_and_require_post_permissions = value('轉錄文章自動記錄').startswith('會')
         cool_mode = value('冷靜模式') != '未設定'
         require18 = value('未滿十八歲進入') == '禁止'
         # 2026-10-19 起有發文條件兩列:
